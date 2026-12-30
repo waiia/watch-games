@@ -1,0 +1,3817 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>手表小游戏合集</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --line:#38383a;
+    --text:#fff; --sub:#aeaeb2; --dim:#8e8e93;
+    --green:#30d158; --pink:#ff375f; --cyan:#64d2ff; --yellow:#ffd60a;
+    --orange:#ff9f0a; --purple:#bf5af2; --red:#ff453a; --blue:#0a84ff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  button:active{filter:brightness(1.25)}
+  button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  [hidden]{display:none!important}
+  #app{max-width:820px;margin:0 auto;padding:14px 12px 28px}
+
+  /* ---------- home ---------- */
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 2px 10px}
+  .topbar h1{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:.01em}
+  .topbar p{margin:4px 0 0;color:var(--sub);font-size:14px}
+  #soundBtn{flex:0 0 auto;min-width:48px;height:48px;border-radius:16px;background:var(--card);font-size:20px}
+  .statsbar{
+    display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+    background:var(--card);border-radius:16px;padding:9px 10px;margin-bottom:12px;
+    font-size:13px;color:var(--sub)
+  }
+  .statsbar b{color:#fff;font-variant-numeric:tabular-nums}
+  .statsbar .dot{color:var(--dim)}
+  #grid{display:block}
+  .gcard{
+    text-align:left;background:var(--card);border-radius:22px;padding:14px 14px 12px;
+    min-height:118px;display:flex;flex-direction:column;gap:3px;width:100%;
+  }
+  .gcard .ic{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:color-mix(in srgb,var(--c) 22%,#000);color:var(--c);margin-bottom:6px;
+  }
+  .gcard .ic svg{width:26px;height:26px}
+  .gcard .nm{font-size:18px;font-weight:700;line-height:1.2}
+  .gcard .ds{font-size:13px;color:var(--sub);line-height:1.35}
+  .gcard .bst{margin-top:auto;padding-top:7px;font-size:12px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+  .gcard .bst.none{color:var(--dim);font-weight:500}
+  .foot{text-align:center;color:var(--dim);font-size:13px;margin:16px 8px 0;line-height:1.5}
+  @media(min-width:640px){
+    #app{padding:26px 20px 40px}
+    #grid{grid-template-columns:repeat(3,1fr);gap:14px}
+    .topbar h1{font-size:34px}
+    .gcard{min-height:148px;padding:18px}
+    .gcard .nm{font-size:20px}
+  }
+
+  /* ---------- game shell ---------- */
+  .game-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  #backBtn{
+    flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;
+    background:var(--card2);font-size:16px;font-weight:700;color:var(--cyan);
+  }
+  .game-head h2{margin:0;font-size:20px;font-weight:800;flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+  #gamePill{
+    flex:0 0 auto;min-width:52px;text-align:center;padding:8px 10px;border-radius:22px;
+    background:var(--card);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--yellow);
+  }
+  #stage{max-width:540px;margin:0 auto}
+  .info-row{display:flex;gap:8px;margin-bottom:10px}
+  .info{flex:1;background:var(--card);border-radius:16px;padding:8px 6px;text-align:center;min-width:0}
+  .info .k{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
+  .info .v{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hint{text-align:center;color:var(--sub);font-size:14px;line-height:1.5;margin:10px 4px 0}
+  .hint b{color:#fff}
+  .bigbtn{
+    display:block;width:100%;min-height:56px;border-radius:20px;
+    background:var(--blue);color:#fff;font-size:19px;font-weight:800;padding:14px;
+  }
+  .bigbtn.green{background:#248a3d}.bigbtn.pink{background:#d7004f}.bigbtn.gray{background:var(--card2)}
+  .btnrow{display:flex;gap:10px;margin-top:12px}
+  .btnrow .bigbtn{flex:1}
+  .result{background:var(--card);border-radius:24px;padding:22px 16px;text-align:center}
+  .result .grade{font-size:52px;font-weight:900;line-height:1.1}
+  .result .rt{font-size:20px;font-weight:800;margin:6px 0 4px}
+  .result .rl{color:var(--sub);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+  .result .record{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(255,214,10,.16);color:var(--yellow);font-weight:800;font-size:14px}
+  .timerbar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;margin-bottom:10px}
+  .timerbar i{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .1s linear}
+  .timerbar i.low{background:var(--red)}
+
+  /* reaction / click arena */
+  .arena{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    width:100%;height:300px;border-radius:28px;text-align:center;padding:16px;
+    background:#0a3d91;transition:background .08s;
+  }
+  .arena .big{font-size:44px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  .arena .small{font-size:16px;opacity:.9;line-height:1.45}
+  .arena.wait{background:#8f1d14}.arena.go{background:#1d7a33}.arena.done{background:#3a3a3c}
+  .arena.click{background:#5e1a8f}
+  .arena.click .big{font-size:76px}
+
+  /* whack */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hole{
+    position:relative;aspect-ratio:1;border-radius:20px;background:var(--card);
+    overflow:hidden;padding:0;
+  }
+  .hole::after{content:"";position:absolute;left:14%;right:14%;bottom:9%;height:16%;border-radius:50%;background:#000;opacity:.55}
+  .critter{
+    position:absolute;left:50%;bottom:8%;width:62%;height:68%;
+    transform:translate(-50%,115%);transition:transform .13s ease-out;
+    border-radius:48% 48% 42% 42%/58% 58% 34% 34%;background:#a9744f;z-index:1;
+  }
+  .hole.up .critter{transform:translate(-50%,0)}
+  .critter::before,.critter::after{
+    content:"";position:absolute;top:34%;width:13%;height:13%;border-radius:50%;background:#1c1008;
+  }
+  .critter::before{left:27%}.critter::after{right:27%}
+  .critter .nose{position:absolute;left:50%;top:52%;transform:translateX(-50%);width:26%;height:17%;border-radius:50%;background:#e8a2b4}
+  .hole.gold .critter{background:linear-gradient(180deg,#ffe066,#f5a623)}
+  .hole.bomb .critter{background:#2c2c2e;border:3px solid #555}
+  .hole.bomb .critter::before,.hole.bomb .critter::after{display:none}
+  .hole.bomb .nose{background:none;color:#ff453a;font-weight:900;font-size:26px;top:26%}
+  .hole.hit{background:#14532d}.hole.miss{background:#5c1a1a}
+
+  /* memory pads */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pad{aspect-ratio:1.25;border-radius:24px;opacity:.42;transition:opacity .1s,transform .1s}
+  .pad.lit{opacity:1;transform:scale(.965)}
+  .pad:disabled{cursor:default}
+
+  /* options (math / stroop) */
+  .opt{
+    min-height:64px;border-radius:20px;background:var(--card2);
+    font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;padding:10px 6px;
+  }
+  .opt.right{background:#1d7a33!important;color:#fff!important}
+  .opt.wrong{background:#8f1d14!important;color:#fff!important}
+  .question{text-align:center;font-size:46px;font-weight:900;margin:8px 0 16px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .question.word{font-size:64px;letter-spacing:.06em}
+
+  /* stopwatch */
+  .clock{text-align:center;font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;margin:10px 0 4px;line-height:1.1}
+  .target-line{text-align:center;color:var(--sub);font-size:16px;margin-bottom:16px}
+  .target-line b{color:var(--yellow);font-size:20px}
+
+  /* rps */
+  .vs{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--card);border-radius:24px;padding:16px 8px;margin-bottom:12px}
+  .vs .side{text-align:center;min-width:76px}
+  .vs .hand{font-size:52px;line-height:1.15;display:block}
+  .vs .who{font-size:13px;color:var(--dim)}
+  .vs .mid{font-size:20px;font-weight:900;color:var(--dim)}
+  .rpsrow{display:flex;gap:10px}
+  .rpsbtn{flex:1;background:var(--card2);border-radius:22px;padding:14px 4px 10px;min-height:92px}
+  .rpsbtn .e{display:block;font-size:40px;line-height:1.2}
+  .rpsbtn .t{display:block;font-size:15px;font-weight:700;margin-top:2px}
+  .hearts{color:var(--pink);letter-spacing:2px}
+
+  /* guess */
+  .guess-num{text-align:center;font-size:72px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
+  .stepper{display:flex;gap:8px;margin:12px 0}
+  .stepper button{flex:1;min-height:54px;border-radius:16px;background:var(--card2);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rangebar{position:relative;height:14px;border-radius:99px;background:var(--card2);margin:14px 2px 4px}
+  .rangebar i{position:absolute;top:0;height:100%;border-radius:99px;background:var(--cyan)}
+  .rangelabels{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+
+  /* snake */
+  #snakeCanvas{
+    display:block;margin:0 auto;border-radius:20px;background:#101d12;
+    width:min(100%,360px,calc(100dvh - 196px));aspect-ratio:1;touch-action:none;
+  }
+  .dpad{display:flex;gap:8px;margin-top:10px}
+  .dpad button{flex:1;min-height:56px;border-radius:18px;background:var(--card2);font-size:24px;font-weight:800}
+  .overlay-wrap{position:relative}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:rgba(0,0,0,.62);border-radius:24px;text-align:center;padding:16px;z-index:2;
+  }
+  .overlay .ot{font-size:24px;font-weight:900}
+  .overlay .os{color:#d6d6da;font-size:15px;line-height:1.55}
+  .overlay .bigbtn{width:auto;min-width:150px}
+
+  /* ---------- Apple Watch tiny viewport (~184x224) ---------- */
+  @media(max-width:280px), (max-height:330px){
+    #app{padding:8px 8px 14px}
+    .topbar{padding-bottom:6px}
+    .topbar h1{font-size:20px}
+    .topbar p{font-size:12px;margin-top:2px}
+    #soundBtn{min-width:40px;height:40px;border-radius:13px;font-size:17px}
+    .statsbar{padding:6px 8px;margin-bottom:8px;font-size:12px;border-radius:13px}
+    #grid{gap:7px}
+    .gcard{min-height:86px;border-radius:18px;padding:10px 10px 8px}
+    .gcard .ic{width:34px;height:34px;border-radius:11px;margin-bottom:4px}
+    .gcard .ic svg{width:21px;height:21px}
+    .gcard .nm{font-size:16px}
+    .gcard .ds{font-size:11px}
+    .gcard .bst{font-size:11px;padding-top:4px}
+    .foot{font-size:11px;margin-top:10px}
+    .game-head{margin-bottom:7px;gap:6px}
+    #backBtn{min-height:38px;padding:0 10px;font-size:14px}
+    .game-head h2{font-size:16px}
+    #gamePill{min-width:42px;padding:6px 7px;font-size:13px}
+    .info-row{gap:6px;margin-bottom:7px}
+    .info{border-radius:13px;padding:5px 3px}
+    .info .v{font-size:16px}
+    .hint{font-size:12px;margin-top:7px}
+    .bigbtn{min-height:48px;font-size:17px;border-radius:17px;padding:10px}
+    .arena{height:158px;border-radius:22px;padding:10px}
+    .arena .big{font-size:32px}
+    .arena .small{font-size:13px}
+    .arena.click .big{font-size:56px}
+    .grid3{gap:6px}.hole{border-radius:15px}
+    .grid2{gap:7px}.pad{border-radius:18px;aspect-ratio:1.35}
+    .opt{min-height:50px;font-size:20px;border-radius:16px}
+    .question{font-size:36px;margin:2px 0 10px}
+    .question.word{font-size:50px}
+    .clock{font-size:48px;margin:4px 0 2px}
+    .target-line{font-size:14px;margin-bottom:10px}
+    .vs{padding:10px 4px;margin-bottom:8px;border-radius:18px}
+    .vs .hand{font-size:38px}.vs .side{min-width:58px}
+    .rpsbtn{min-height:72px;border-radius:17px;padding:9px 2px 7px}
+    .rpsbtn .e{font-size:30px}.rpsbtn .t{font-size:13px}
+    .guess-num{font-size:54px}
+    .stepper{gap:6px;margin:8px 0}
+    .stepper button{min-height:46px;font-size:16px;border-radius:13px}
+    #snakeCanvas{width:min(100%,calc(100dvh - 118px));border-radius:15px}
+    .dpad{gap:6px;margin-top:7px}
+    .dpad button{min-height:44px;font-size:20px;border-radius:14px}
+    .result{padding:14px 10px;border-radius:19px}
+    .result .grade{font-size:40px}
+    .result .rt{font-size:17px}.result .rl{font-size:13px}
+    .timerbar{height:8px;margin-bottom:7px}
+    .overlay .ot{font-size:20px}.overlay .os{font-size:13px}
+    /* fit one watch screen: shrink arenas/boards to the viewport height */
+    .info{padding:4px 3px}.info .k{font-size:10px;margin-bottom:0}.info .v{font-size:15px}
+    .arena{height:min(158px,calc(100dvh - 122px))}
+    .grid3{width:min(100%,calc(100dvh - 100px));margin:0 auto}
+    #stage[data-game="snake"] .info-row{display:none}
+    #snakeCanvas{width:min(100%,calc(100dvh - 112px))}
+    .pad{aspect-ratio:1.7}
+    #stage[data-game="memory"] .hint{display:none}
+    .question{font-size:32px;margin:0 0 8px}
+    .question.word{font-size:44px}
+    .opt{min-height:46px}
+    .guess-num{font-size:44px}
+    .stepper button{min-height:44px}
+    .vs{padding:8px 4px}.vs .hand{font-size:34px}
+    .rpsbtn{min-height:64px}
+    .clock{font-size:44px}
+  }
+
+  /* ---------- home search / categories ---------- */
+  #searchBox{
+    width:100%;min-height:48px;border-radius:16px;border:0;background:var(--card);
+    color:#fff;font:inherit;font-size:16px;padding:12px 16px;margin-bottom:10px;outline:none;
+  }
+  #searchBox::placeholder{color:var(--dim)}
+  #chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .chip{min-height:40px;padding:8px 15px;border-radius:999px;background:var(--card);color:var(--sub);font-size:15px;font-weight:700}
+  .chip.on{background:#fff;color:#000}
+  .cathead{display:flex;align-items:baseline;gap:8px;margin:20px 2px 10px}
+  .cathead h3{margin:0;font-size:19px;font-weight:800}
+  .cathead span{color:var(--dim);font-size:13px}
+  .catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .empty{text-align:center;color:var(--sub);padding:34px 10px;font-size:16px;line-height:1.6}
+  @media(min-width:640px){.catgrid{grid-template-columns:repeat(3,1fr);gap:14px}}
+
+  /* ---------- shared new-game pieces ---------- */
+  .board{display:grid;gap:6px;width:min(100%,420px);margin:0 auto}
+  .cell{
+    aspect-ratio:1;border-radius:14px;background:var(--card2);
+    display:grid;place-items:center;font-weight:800;font-size:20px;padding:0;min-width:0;
+  }
+  .cell:disabled{cursor:default;color:inherit}
+  .canvasbox{
+    display:block;margin:0 auto;border-radius:20px;background:#141416;
+    width:min(100%,380px,calc(100dvh - 190px));aspect-ratio:1;touch-action:none;
+  }
+  .ctlrow{display:flex;gap:8px;margin-top:10px}
+  .ctlrow button{flex:1;min-height:54px;border-radius:17px;background:var(--card2);font-size:22px;font-weight:800;padding:8px 2px}
+  .ctlrow button.on{background:var(--blue)}
+  .ctlrow button.small{font-size:16px}
+  .promptbox{background:var(--card);border-radius:24px;padding:18px 12px;text-align:center;margin-bottom:12px}
+  .promptbox .big-emoji{font-size:64px;line-height:1.15;display:block}
+  .promptbox .qtext{font-size:24px;font-weight:800;line-height:1.4}
+  .promptbox .qsub{color:var(--sub);font-size:14px;margin-top:6px;line-height:1.5}
+  .opt.small{font-size:18px;min-height:56px}
+  .letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+  .letter{min-width:52px;min-height:56px;padding:8px 12px;border-radius:16px;background:var(--card2);font-size:24px;font-weight:800}
+  .letter.used{opacity:.25}
+  .slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+  .slot{min-width:40px;height:48px;padding:6px 4px;border-radius:12px;background:#000;border:2px dashed var(--line);display:grid;place-items:center;font-size:24px;font-weight:800}
+  .slot.filled{border-style:solid;border-color:var(--green)}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,330px);margin:12px auto 0}
+  .keypad button{min-height:54px;border-radius:16px;background:var(--card2);font-size:22px;font-weight:800}
+  .barwrap{position:relative;height:34px;border-radius:17px;background:var(--card2);overflow:hidden;margin:14px 0}
+  .barwrap .zone{position:absolute;top:0;height:100%;background:rgba(48,209,88,.55)}
+  .barwrap .perfect{position:absolute;top:0;height:100%;background:var(--green)}
+  .barwrap .marker{position:absolute;top:0;width:6px;height:100%;background:#fff;border-radius:3px;transform:translateX(-3px)}
+  .barwrap .fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,#30d158,#ffd60a,#ff453a);width:0}
+  .diceface{font-size:92px;line-height:1.1;text-align:center;display:block}
+  .cardface{
+    width:min(62%,220px);aspect-ratio:.72;margin:0 auto;border-radius:20px;background:#fff;color:#111;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .cardface .rank{font-size:56px;font-weight:900;line-height:1}
+  .cardface .suit{font-size:40px;line-height:1}
+  .cardface.red{color:#d70015}
+  .handrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .minicard{min-width:52px;padding:10px 6px;border-radius:12px;background:#fff;color:#111;font-size:20px;font-weight:900;text-align:center}
+  .minicard.red{color:#d70015}
+  .minicard.back{background:repeating-linear-gradient(45deg,#0a3d91 0 8px,#082c66 8px 16px);color:#fff}
+  .gachacard{background:var(--card);border-radius:24px;padding:20px 12px;text-align:center;margin-bottom:12px;border:3px solid var(--line)}
+  .gachacard .face{font-size:76px;line-height:1.15;display:block}
+  .gachacard .rarity{font-size:15px;font-weight:900;letter-spacing:.14em}
+  .gachacard .cname{font-size:22px;font-weight:800;margin-top:2px}
+  .ringstage{position:relative;width:min(100%,340px,calc(100dvh - 210px));aspect-ratio:1;margin:0 auto}
+  .ringstage .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--line)}
+  .ringstage .beatring{position:absolute;inset:0;border-radius:50%;border:6px solid var(--cyan);transform:scale(1)}
+  .ringstage .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:52px;font-weight:900;font-variant-numeric:tabular-nums}
+  .archery{position:relative;width:min(100%,340px,calc(100dvh - 215px));aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle,#ffd60a 0 12%,#ff453a 12% 28%,#fff 28% 46%,#0a84ff 46% 66%,#1c1c1e 66% 100%)}
+  .archery .cross{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;color:#000;font-size:26px;font-weight:900;line-height:1;text-align:center;text-shadow:0 0 4px #fff}
+  .archery .hitmark{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#000;border:3px solid #fff}
+  .jumpstage{position:relative;height:170px;background:linear-gradient(180deg,#0a2a4d,#123a1e);border-radius:24px;overflow:hidden;margin-bottom:12px}
+  .jumpstage .plat{position:absolute;bottom:26px;height:52px;border-radius:10px 10px 0 0;background:#3a3a3c}
+  .jumpstage .plat.goal{background:#248a3d}
+  .jumpstage .jumper{position:absolute;bottom:78px;font-size:36px;line-height:1;transition:left .45s ease,bottom .45s ease}
+  .shapegrid{display:grid;gap:4px;justify-content:center;margin:6px auto}
+  .shapegrid span{font-size:26px;line-height:1.25;text-align:center}
+
+  @media(max-width:280px), (max-height:330px){
+    #searchBox{min-height:40px;font-size:14px;padding:9px 12px;border-radius:13px;margin-bottom:7px}
+    #chips{gap:5px;margin-bottom:9px}
+    .chip{min-height:34px;padding:6px 11px;font-size:13px}
+    .cathead{margin:13px 2px 7px}.cathead h3{font-size:16px}.cathead span{font-size:11px}
+    .catgrid{gap:7px}
+    .board{gap:4px;width:min(100%,calc(100dvh - 62px))}
+    .board.withctl{width:min(100%,calc(100dvh - 124px))}
+    .cell{border-radius:10px;font-size:16px}
+    .canvasbox{width:min(100%,calc(100dvh - 70px));border-radius:15px}
+    .canvasbox.withctl{width:min(100%,calc(100dvh - 128px))}
+    #stage[data-game="g2048"] .info-row,#stage[data-game="mines"] .info-row,
+    #stage[data-game="flip"] .info-row,#stage[data-game="ttt"] .info-row,
+    #stage[data-game="gomoku"] .info-row,#stage[data-game="slide"] .info-row,
+    #stage[data-game="match"] .info-row,#stage[data-game="popgroup"] .info-row,
+    #stage[data-game="maze"] .info-row,#stage[data-game="sokoban"] .info-row,
+    #stage[data-game="posmem"] .info-row,#stage[data-game="schulte"] .info-row,
+    #stage[data-game="alphabet"] .info-row,#stage[data-game="oddone"] .info-row,
+    #stage[data-game="catch"] .info-row,#stage[data-game="dodge"] .info-row,
+    #stage[data-game="breakout"] .info-row,#stage[data-game="fruitcut"] .info-row,
+    #stage[data-game="pong"] .info-row,#stage[data-game="balloons"] .info-row,
+    #stage[data-game="rhythm"] .info-row,#stage[data-game="archery"] .info-row{display:none}
+    #stage[data-game="oddone"] .timerbar,#stage[data-game="match"] .timerbar{display:none}
+    .ctlrow{gap:6px;margin-top:7px}
+    .ctlrow button{min-height:44px;font-size:19px;border-radius:14px}
+    .ctlrow button.small{font-size:14px}
+    .promptbox{padding:11px 8px;border-radius:18px;margin-bottom:8px}
+    .promptbox .big-emoji{font-size:44px}
+    .promptbox .qtext{font-size:19px}
+    .promptbox .qsub{font-size:12px}
+    .opt.small{font-size:16px;min-height:46px}
+    .letter{min-width:42px;min-height:46px;font-size:20px;border-radius:13px}
+    .slot{min-width:32px;height:40px;font-size:20px}
+    .keypad{gap:6px;margin-top:8px}
+    .keypad button{min-height:44px;font-size:19px;border-radius:13px}
+    .barwrap{height:28px;margin:9px 0}
+    .diceface{font-size:64px}
+    .cardface .rank{font-size:42px}.cardface .suit{font-size:30px}
+    .minicard{min-width:42px;font-size:17px;padding:7px 4px}
+    .gachacard{padding:12px 8px;border-radius:18px}
+    .gachacard .face{font-size:52px}
+    .ringstage{width:min(100%,calc(100dvh - 150px))}
+    .ringstage .core{font-size:38px}
+    .archery{width:min(100%,calc(100dvh - 155px))}
+    .jumpstage{height:118px;border-radius:18px;margin-bottom:8px}
+    .jumpstage .jumper{font-size:28px;bottom:62px}
+    .jumpstage .plat{height:38px;bottom:18px}
+    .shapegrid span{font-size:19px}
+  }
+
+  /* ---------- widget ---------- */
+  #widget{display:none}
+  html[data-hatch-view="widget"] #app{display:none}
+  html[data-hatch-view="widget"] body{background:transparent}
+  html[data-hatch-view="widget"] #widget{
+    display:flex;flex-direction:column;justify-content:center;gap:10px;
+    height:100dvh;padding:24px;color:#111;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  }
+  #widget .wt{font-size:18px;font-weight:800;line-height:1.25}
+  #widget .ws{font-size:13px;color:#48484a;line-height:1.4}
+  #widget .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #widget .tile{border-radius:16px;padding:10px 12px;font-size:15px;font-weight:800;color:#000}
+  @media(prefers-color-scheme:dark){
+    html[data-hatch-view="widget"] #widget{color:#fff}
+    #widget .ws{color:#d1d1d6}
+  }
+  html[data-hatch-size="small"] #widget{gap:8px;padding:20px 18px}
+  html[data-hatch-size="small"] #widget .wt{font-size:16px}
+  html[data-hatch-size="small"] #widget .ws{display:none}
+  html[data-hatch-size="small"] #widget .tiles{gap:6px}
+  html[data-hatch-size="small"] #widget .tile{padding:8px 9px;font-size:13px;border-radius:13px;white-space:nowrap}
+  html[data-hatch-size="medium"] #widget{flex-direction:row;align-items:center;padding:20px 24px;gap:14px}
+  html[data-hatch-size="medium"] #widget .wt{font-size:17px;white-space:nowrap}
+  html[data-hatch-size="medium"] #widget .ws{font-size:12px}
+  html[data-hatch-size="medium"] #widget .tiles{flex:1;gap:7px}
+  html[data-hatch-size="medium"] #widget .tile{padding:9px 10px;font-size:14px;white-space:nowrap;border-radius:14px}
+  html[data-hatch-size="large"] #widget .wt{font-size:22px}
+  html[data-hatch-size="large"] #widget .tile{padding:16px 14px;font-size:17px}
+  html[data-hatch-size="watch_round"] #widget{padding:36px;text-align:center;align-items:center}
+  html[data-hatch-size="watch_round"] #widget .tiles{display:none}
+  html[data-hatch-size="watch"] #widget{padding:18px;gap:8px}
+  html[data-hatch-size="watch"] #widget .ws{display:none}
+  html[data-hatch-size="watch"] #widget .tile{padding:8px 9px;font-size:13px;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<section id="widget" aria-label="手表小游戏合集">
+  <div>
+    <div class="wt">50 个小游戏</div>
+    <div class="ws">反应 · 棋盘 · 动作 · 脑力 · 运气<br>点开选一个就能玩</div>
+  </div>
+  <div class="tiles">
+    <div class="tile" style="background:#ffd60a">反应速度</div>
+    <div class="tile" style="background:#30d158">打地鼠</div>
+    <div class="tile" style="background:#64d2ff">记忆顺序</div>
+    <div class="tile" style="background:#ff9f0a">贪吃蛇</div>
+  </div>
+</section>
+
+<main id="app">
+  <section id="home">
+    <div class="topbar">
+      <div>
+        <h1>选个游戏</h1>
+        <p>50 个游戏，点开就玩</p>
+      </div>
+      <button id="soundBtn" type="button" aria-label="切换声音">🔊</button>
+    </div>
+    <div class="statsbar" id="statsbar"></div>
+    <input id="searchBox" type="search" placeholder="搜游戏，比如：蛇、棋、记忆" aria-label="搜索游戏" />
+    <div id="chips"></div>
+    <div id="grid"></div>
+    <p class="foot">在 Apple Watch 上打开这一页，点大按钮就能玩。<br>每局都有分数和关卡，越玩越难。</p>
+  </section>
+
+  <section id="gameView" hidden>
+    <header class="game-head">
+      <button id="backBtn" type="button">‹ 合集</button>
+      <h2 id="gameTitle"></h2>
+      <div id="gamePill"></div>
+    </header>
+    <div id="stage"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+const rand = (a,b)=>a+Math.random()*(b-a);
+const randi = (a,b)=>Math.floor(rand(a,b+1));
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+
+/* timers: everything a game starts is cleared when leaving it */
+let timers=[];
+function after(fn,ms){const id=setTimeout(fn,ms);timers.push(id);return id;}
+function every(fn,ms){const id=setInterval(fn,ms);timers.push(id);return id;}
+function clearTimers(){timers.forEach(id=>{clearTimeout(id);clearInterval(id);});timers=[];}
+
+/* sound + haptics */
+let soundOn=true, actx=null;
+function beep(freq,dur,type){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(.12,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(dur||.12));
+    o.connect(g).connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+(dur||.12));
+  }catch(e){}
+}
+function buzz(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+function good(){ beep(880,.1); buzz(18); }
+function bad(){ beep(180,.18,"square"); buzz([30,40,30]); }
+function fanfare(){ [523,659,784,1046].forEach((f,i)=>after(()=>beep(f,.16),i*110)); buzz([20,40,20,40,60]); }
+
+/* session records (in-memory only) */
+const best={}; let plays=0, records=0;
+function record(key,value,higher,label){
+  plays++;
+  const old=best[key];
+  const isRecord = !old || (higher ? value>old.value : value<old.value);
+  if(isRecord){ best[key]={value,label}; if(old) records++; else records++; }
+  return isRecord;
+}
+function setPill(t){ $("#gamePill").textContent=t||""; }
+function infoRow(items){
+  return '<div class="info-row">'+items.map(i=>
+    '<div class="info"><span class="k">'+i[0]+'</span><span class="v" id="'+i[2]+'">'+i[1]+'</span></div>'
+  ).join("")+'</div>';
+}
+function resultHTML(grade,gradeColor,title,lines,isRecord){
+  return '<div class="result"><div class="grade" style="color:'+gradeColor+'">'+grade+'</div>'+
+    '<div class="rt">'+title+'</div><div class="rl">'+lines+'</div>'+
+    (isRecord?'<div><span class="record">★ 新纪录</span></div>':'')+
+    '<div class="btnrow"><button class="bigbtn gray" id="resHome" type="button">回合集</button>'+
+    '<button class="bigbtn green" id="resAgain" type="button">再来一局</button></div></div>';
+}
+function bindResult(restart){
+  $("#resHome").onclick=goHome;
+  $("#resAgain").onclick=()=>{clearTimers();restart();};
+}
+/* ============ 1. 反应速度 ============ */
+function gameReaction(){
+  let round=1, times=[], state="idle", t0=0, timer=null;
+  const total=5;
+  stage.innerHTML =
+    infoRow([["轮次","1 / "+total,"rRound"],["上次","—","rLast"],["平均","—","rAvg"]]) +
+    '<button class="arena" id="rArena" type="button"><span class="big" id="rBig">点开始</span>'+
+    '<span class="small" id="rSmall">变绿的一瞬间点下去<br>共 '+total+' 轮，看平均速度</span></button>'+
+    '<p class="hint">提前点算抢跑，要重来这一轮</p>';
+  setPill("⚡");
+  const arena=$("#rArena"), big=$("#rBig"), small=$("#rSmall");
+  function avg(){ return times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null; }
+  function sync(){
+    $("#rRound").textContent=Math.min(round,total)+" / "+total;
+    $("#rLast").textContent=times.length?times[times.length-1]+"ms":"—";
+    $("#rAvg").textContent=avg()?avg()+"ms":"—";
+  }
+  function arm(){
+    state="wait"; arena.className="arena wait";
+    big.textContent="等绿色…"; small.textContent="别抢跑，盯住屏幕";
+    timer=after(()=>{
+      state="go"; arena.className="arena go";
+      big.textContent="点！"; small.textContent="";
+      t0=performance.now(); beep(1200,.07);
+    }, rand(1100,3400-round*180));
+  }
+  function finish(){
+    state="done"; clearTimers();
+    const a=avg();
+    const grade=a<220?"S":a<280?"A":a<360?"B":a<480?"C":"D";
+    const gc=a<280?"#30d158":a<360?"#ffd60a":"#ff9f0a";
+    const rec=record("reaction",a,false,"最佳平均 "+a+"ms");
+    if(a<360) fanfare(); else good();
+    stage.innerHTML=resultHTML(grade,gc,"平均 "+a+" 毫秒",
+      "每轮："+times.join(" · ")+" ms<br>"+
+      (a<220?"快得离谱，职业选手水平":a<280?"非常快，手表都跟不上你":a<360?"不错，再练练能进 280":"放松手指，看到绿再点"),rec);
+    setPill(a+"ms");
+    bindResult(gameReaction);
+  }
+  arena.onclick=()=>{
+    if(state==="idle"){ arm(); }
+    else if(state==="wait"){
+      clearTimeout(timer); state="idle"; bad();
+      arena.className="arena done"; big.textContent="抢跑了！";
+      small.textContent="点一下重新等这一轮";
+    }
+    else if(state==="go"){
+      const ms=Math.round(performance.now()-t0);
+      times.push(ms); round++; good(); sync();
+      if(round>total){ finish(); return; }
+      state="idle"; arena.className="arena done";
+      big.textContent=ms+"ms";
+      small.textContent="第 "+round+" 轮，点一下继续";
+    }
+  };
+  sync();
+}
+
+/* ============ 2. 疯狂点击 ============ */
+let clickLevel=1;
+function gameClick(){
+  const secs=8, target=24+clickLevel*6;
+  let count=0, started=false, left=secs, timer=null, done=false;
+  stage.innerHTML =
+    infoRow([["关卡","第 "+clickLevel+" 关","cLv"],["目标",target+" 次","cTg"],["剩余",secs.toFixed(1)+"s","cLeft"]]) +
+    '<div class="timerbar"><i id="cBar" style="width:100%"></i></div>'+
+    '<button class="arena click" id="cArena" type="button"><span class="big" id="cBig">点我！</span>'+
+    '<span class="small" id="cSmall">'+secs+' 秒内点满 '+target+' 次<br>第一次点击开始计时</span></button>';
+  setPill("👆");
+  const arena=$("#cArena");
+  arena.onclick=()=>{
+    if(done) return;
+    if(!started){
+      started=true;
+      $("#cSmall").textContent="快点快点快点！";
+      const t0=Date.now();
+      timer=every(()=>{
+        left=secs-(Date.now()-t0)/1000;
+        if(left<=0){ left=0; end(); }
+        $("#cLeft").textContent=left.toFixed(1)+"s";
+        const bar=$("#cBar");
+        bar.style.width=(left/secs*100)+"%";
+        bar.className=left<2.5?"low":"";
+      },50);
+    }
+    count++; buzz(6);
+    $("#cBig").textContent=count;
+    if(count===target){ $("#cSmall").textContent="达标了！还能继续刷纪录"; good(); }
+  };
+  function end(){
+    done=true; clearInterval(timer);
+    const win=count>=target;
+    const rec=record("click",count,true,"最佳 "+count+" 次");
+    const cps=(count/secs).toFixed(1);
+    if(win){ clickLevel++; fanfare(); } else bad();
+    stage.innerHTML=resultHTML(count+"","#bf5af2",
+      win?"过关！下一关目标 "+(24+clickLevel*6)+" 次":"差 "+(target-count)+" 次",
+      secs+" 秒点了 "+count+" 次 · 每秒 "+cps+" 次<br>"+
+      (win?"手指热起来了，继续冲":"用两根手指交替点会快很多"),rec);
+    setPill(count+" 次");
+    bindResult(gameClick);
+  }
+}
+
+/* ============ 3. 打地鼠 ============ */
+let moleLevel=1;
+function gameMole(){
+  const secs=30;
+  let score=0, combo=0, left=secs, playing=false, spawnTimer=null, clockTimer=null, current=-1;
+  stage.innerHTML =
+    infoRow([["分数","0","mScore"],["连击","0","mCombo"],["剩余",secs+"s","mLeft"]]) +
+    '<div class="timerbar"><i id="mBar" style="width:100%"></i></div>'+
+    '<div class="overlay-wrap"><div class="grid3" id="mGrid">'+
+      Array.from({length:9},(_,i)=>'<button class="hole" type="button" data-i="'+i+'" aria-label="洞 '+(i+1)+'"><span class="critter"><span class="nose"></span></span></button>').join("")+
+    '</div><div class="overlay" id="mOverlay"><div class="ot">第 '+moleLevel+' 关</div>'+
+    '<div class="os">'+secs+' 秒打地鼠 · 普通 +1，金地鼠 +3<br>炸弹别打，扣 2 分还断连击<br>连击 5 次以上得分翻倍</div>'+
+    '<button class="bigbtn green" id="mStart" type="button">开始</button></div></div>';
+  setPill("🔨");
+  const holes=[...stage.querySelectorAll(".hole")];
+  function hideAll(){ holes.forEach(h=>h.className="hole"); current=-1; }
+  function spawn(){
+    if(!playing) return;
+    hideAll();
+    current=randi(0,8);
+    const r=Math.random();
+    const kind=r<.13?"bomb":r<.30?"gold":"mole";
+    holes[current].classList.add("up",kind);
+    holes[current].dataset.kind=kind;
+    const base=Math.max(430, 950-moleLevel*70-(secs-left)*11);
+    spawnTimer=after(spawn, rand(base*.75,base*1.15));
+  }
+  holes.forEach(h=>{
+    h.onclick=()=>{
+      if(!playing) return;
+      const i=+h.dataset.i;
+      if(i!==current || !h.classList.contains("up")){
+        combo=0; $("#mCombo").textContent=combo; return;
+      }
+      const kind=h.dataset.kind;
+      clearTimeout(spawnTimer);
+      if(kind==="bomb"){
+        score=Math.max(0,score-2); combo=0; bad();
+        h.classList.add("miss");
+      }else{
+        combo++;
+        const pts=(kind==="gold"?3:1)*(combo>=5?2:1);
+        score+=pts; good();
+        h.classList.add("hit");
+      }
+      $("#mScore").textContent=score;
+      $("#mCombo").textContent=combo+(combo>=5?" ×2":"");
+      setPill(score+" 分");
+      current=-1;
+      after(()=>{ if(playing) spawn(); },130);
+    };
+  });
+  $("#mStart").onclick=()=>{
+    $("#mOverlay").remove(); playing=true; good();
+    const t0=Date.now();
+    clockTimer=every(()=>{
+      left=secs-(Date.now()-t0)/1000;
+      if(left<=0){ left=0; end(); }
+      $("#mLeft").textContent=Math.ceil(left)+"s";
+      const bar=$("#mBar");
+      bar.style.width=(left/secs*100)+"%";
+      bar.className=left<8?"low":"";
+    },100);
+    spawn();
+  };
+  function end(){
+    playing=false; clearTimers(); hideAll();
+    const need=16+moleLevel*4;
+    const win=score>=need;
+    const rec=record("mole",score,true,"最佳 "+score+" 分");
+    if(win){ moleLevel++; fanfare(); } else good();
+    stage.innerHTML=resultHTML(score+"","#30d158",
+      win?"过关！进入第 "+moleLevel+" 关":"目标 "+need+" 分，差 "+(need-score)+" 分",
+      secs+" 秒打了 "+score+" 分<br>"+(win?"地鼠越来越快，盯住金色的":"金地鼠 +3 分，连击翻倍，别漏"),rec);
+    setPill(score+" 分");
+    bindResult(gameMole);
+  }
+}
+
+/* ============ 4. 记忆顺序 ============ */
+function gameMemory(){
+  const colors=["#ff375f","#30d158","#0a84ff","#ffd60a"];
+  const freqs=[392,523,659,784];
+  let seq=[], input=[], level=0, accepting=false, alive=true;
+  stage.innerHTML =
+    infoRow([["关卡","—","memLv"],["状态","准备","memState"],["最佳",best.memory?best.memory.value+" 关":"—","memBest"]]) +
+    '<div class="grid2" id="memGrid">'+
+      colors.map((c,i)=>'<button class="pad" type="button" data-i="'+i+'" style="background:'+c+'" aria-label="色块 '+(i+1)+'"></button>').join("")+
+    '</div><div class="btnrow"><button class="bigbtn green" id="memStart" type="button">开始记忆</button></div>'+
+    '<p class="hint">看它亮的顺序，再按同样的顺序点回来<br>每过一关多一个，速度也变快</p>';
+  setPill("🧠");
+  const pads=[...stage.querySelectorAll(".pad")];
+  pads.forEach(p=>p.disabled=true);
+  function flash(i,dur){
+    pads[i].classList.add("lit"); beep(freqs[i],.18);
+    after(()=>pads[i].classList.remove("lit"),dur||300);
+  }
+  function playSeq(){
+    accepting=false; pads.forEach(p=>p.disabled=true);
+    $("#memState").textContent="看顺序";
+    $("#memLv").textContent="第 "+level+" 关";
+    setPill("第 "+level+" 关");
+    const step=Math.max(340,640-level*32);
+    seq.forEach((v,i)=>after(()=>flash(v,step*.62), 450+i*step));
+    after(()=>{
+      if(!alive) return;
+      accepting=true; input=[];
+      pads.forEach(p=>p.disabled=false);
+      $("#memState").textContent="轮到你";
+    },450+seq.length*step+120);
+  }
+  function nextLevel(){
+    level++; seq.push(randi(0,3)); playSeq();
+  }
+  pads.forEach(p=>{
+    p.onclick=()=>{
+      if(!accepting||!alive) return;
+      const i=+p.dataset.i;
+      flash(i,220); buzz(10);
+      input.push(i);
+      const idx=input.length-1;
+      if(input[idx]!==seq[idx]){
+        alive=false; accepting=false; bad();
+        const cleared=level-1;
+        const rec=record("memory",cleared,true,"最佳 "+cleared+" 关");
+        after(()=>{
+          stage.innerHTML=resultHTML(cleared+" 关","#64d2ff",
+            cleared>=8?"记忆力惊人":cleared>=5?"记得很稳":cleared>=3?"不错，再冲一关":"热身完毕",
+            "倒在第 "+level+" 关（要记 "+seq.length+" 个）<br>小窍门：把顺序在心里默念成节奏",rec);
+          setPill(cleared+" 关");
+          bindResult(gameMemory);
+        },650);
+        return;
+      }
+      if(input.length===seq.length){
+        accepting=false; good();
+        $("#memState").textContent="对了！";
+        after(()=>{ if(alive) nextLevel(); },750);
+      }
+    };
+  });
+  $("#memStart").onclick=e=>{
+    e.currentTarget.parentElement.remove();
+    document.querySelectorAll("#stage .hint").forEach(h=>h.remove());
+    nextLevel();
+  };
+}
+
+/* ============ 5. 精准停表 ============ */
+function gameStopwatch(){
+  const targets=[3.00,2.50,4.20,1.80,5.00];
+  let round=0, totalScore=0, running=false, t0=0, tick=null, results=[];
+  stage.innerHTML =
+    infoRow([["轮次","1 / 5","sRound"],["总分","0","sScore"],["上次误差","—","sErr"]]) +
+    '<div class="clock" id="sClock">0.00</div>'+
+    '<div class="target-line">停在 <b id="sTarget">3.00 秒</b> <span id="sNote"></span></div>'+
+    '<button class="bigbtn green" id="sBtn" type="button">开始计时</button>'+
+    '<p class="hint" id="sHint">第 3 轮起数字会中途消失，靠感觉停</p>';
+  setPill("⏱");
+  const clock=$("#sClock"), btn=$("#sBtn");
+  function setup(){
+    clock.textContent="0.00";
+    $("#sTarget").textContent=targets[round].toFixed(2)+" 秒";
+    $("#sNote").textContent=round>=2?"（中途隐藏）":"";
+    $("#sRound").textContent=(round+1)+" / 5";
+    btn.textContent="开始计时"; btn.className="bigbtn green";
+  }
+  function stop(){
+    if(!running) return;
+    running=false; clearInterval(tick);
+    const t=(performance.now()-t0)/1000;
+    const err=Math.round(Math.abs(t-targets[round])*1000);
+    const pts=Math.max(0,1000-err*2)+(err<=30?300:0);
+    results.push(err); totalScore+=pts;
+    clock.textContent=t.toFixed(2);
+    $("#sScore").textContent=totalScore;
+    $("#sErr").textContent=err+"ms";
+    setPill(totalScore+" 分");
+    if(err<=30){ fanfare(); $("#sHint").innerHTML="<b>完美！误差 "+err+"ms，+"+pts+" 分</b>"; }
+    else if(err<=120){ good(); $("#sHint").innerHTML="<b>很准！误差 "+err+"ms，+"+pts+" 分</b>"; }
+    else { bad(); $("#sHint").innerHTML="误差 "+err+"ms，+"+pts+" 分"; }
+    round++;
+    if(round>=5){ after(finish,1100); btn.disabled=true; btn.textContent="结算中…"; }
+    else{
+      btn.textContent="下一轮："+targets[round].toFixed(2)+" 秒";
+      btn.className="bigbtn";
+      btn.onclick=()=>{ setup(); toggle(); };
+    }
+  }
+  function toggle(){
+    if(!running){
+      running=true; t0=performance.now(); buzz(12);
+      btn.textContent="停！"; btn.className="bigbtn pink";
+      tick=every(()=>{
+        const t=(performance.now()-t0)/1000;
+        const hideAt=targets[round]*0.55;
+        clock.textContent=(round>=2 && t>hideAt)?"· · ·":t.toFixed(2);
+        if(t>targets[round]+2.5) stop();
+      },31);
+    }else stop();
+  }
+  btn.onclick=toggle;
+  function finish(){
+    clearTimers();
+    const rec=record("stopwatch",totalScore,true,"最佳 "+totalScore+" 分");
+    const grade=totalScore>=4200?"S":totalScore>=3400?"A":totalScore>=2400?"B":"C";
+    if(totalScore>=3400) fanfare();
+    stage.innerHTML=resultHTML(grade,"#ffd60a","总分 "+totalScore,
+      "每轮误差："+results.map(e=>e+"ms").join(" · ")+"<br>误差 30ms 内有完美奖励 +300",rec);
+    setPill(totalScore+" 分");
+    bindResult(gameStopwatch);
+  }
+  setup();
+}
+
+/* ============ 6. 猜拳对决 ============ */
+function gameRps(){
+  const hands=[["✊","石头"],["✋","布"],["✌️","剪刀"]];
+  const beats={0:2,1:0,2:1}; /* key beats value */
+  let score=0, streak=0, lives=3, round=0, history=[], busy=false;
+  stage.innerHTML =
+    infoRow([["分数","0","pScore"],["连胜","0","pStreak"],["生命",'<span class="hearts">♥♥♥</span>',"pLives"]]) +
+    '<div class="vs"><div class="side"><span class="hand" id="pYou">❔</span><span class="who">你</span></div>'+
+    '<div class="mid">VS</div>'+
+    '<div class="side"><span class="hand" id="pCpu">❔</span><span class="who">电脑</span></div></div>'+
+    '<p class="hint" id="pMsg" style="margin:0 4px 10px">选一个出拳 · 赢 +10，连胜有加成<br>小心：电脑会偷学你的习惯</p>'+
+    '<div class="rpsrow">'+hands.map((h,i)=>
+      '<button class="rpsbtn" type="button" data-i="'+i+'"><span class="e">'+h[0]+'</span><span class="t">'+h[1]+'</span></button>'
+    ).join("")+'</div>';
+  setPill("✌️");
+  function cpuPick(){
+    /* after a few rounds the CPU counters your most frequent throw */
+    if(history.length>=3 && Math.random()<Math.min(.75,.35+streak*.08)){
+      const freq=[0,0,0]; history.forEach(h=>freq[h]++);
+      const fav=freq.indexOf(Math.max(...freq));
+      return [1,2,0][fav]; /* the hand that beats fav */
+    }
+    return randi(0,2);
+  }
+  function sync(){
+    $("#pScore").textContent=score;
+    $("#pStreak").textContent=streak;
+    $("#pLives").innerHTML='<span class="hearts">'+"♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives))+'</span>';
+    setPill(score+" 分");
+  }
+  stage.querySelectorAll(".rpsbtn").forEach(b=>{
+    b.onclick=()=>{
+      if(busy||lives<=0) return;
+      busy=true;
+      const you=+b.dataset.i, cpu=cpuPick();
+      history.push(you); round++;
+      $("#pYou").textContent=hands[you][0];
+      $("#pCpu").textContent="🌀";
+      beep(600,.08);
+      after(()=>{
+        $("#pCpu").textContent=hands[cpu][0];
+        let msg;
+        if(you===cpu){ score+=2; msg="平局 +2，再来"; buzz(15); }
+        else if(beats[you]===cpu){
+          streak++;
+          const pts=10+Math.min(20,(streak-1)*5);
+          score+=pts; good();
+          msg=hands[you][1]+"赢"+hands[cpu][1]+"！+"+pts+(streak>=3?" · "+streak+" 连胜":"");
+        }else{
+          streak=0; lives--; bad();
+          msg=hands[cpu][1]+"赢"+hands[you][1]+"，少一颗心";
+        }
+        $("#pMsg").innerHTML="<b>"+msg+"</b>";
+        sync(); busy=false;
+        if(lives<=0) after(finish,900);
+      },420);
+    };
+  });
+  function finish(){
+    clearTimers();
+    const rec=record("rps",score,true,"最佳 "+score+" 分");
+    stage.innerHTML=resultHTML(score+"","#ff375f",
+      score>=120?"拳王就是你":score>=70?"打得不错":score>=40?"电脑有点东西":"被电脑看穿了",
+      "打了 "+round+" 拳 · 得分 "+score+"<br>小窍门：别老出同一种，电脑在记",rec);
+    setPill(score+" 分");
+    bindResult(gameRps);
+  }
+  sync();
+}
+
+/* ============ 7. 数字速算 ============ */
+function gameMath(){
+  const secs=45;
+  let score=0, correct=0, streak=0, left=secs, playing=false, answer=0, lock=false, deadline=0;
+  stage.innerHTML =
+    infoRow([["分数","0","aScore"],["答对","0","aRight"],["剩余",secs+"s","aLeft"]]) +
+    '<div class="timerbar"><i id="aBar" style="width:100%"></i></div>'+
+    '<div id="aBody"><div class="result" style="padding:18px 14px">'+
+    '<div class="rt">'+secs+' 秒速算挑战</div>'+
+    '<div class="rl">答对越多题越难：加减 → 乘法 → 混合<br>答错扣 2 秒，连对有加分</div>'+
+    '<div class="btnrow"><button class="bigbtn green" id="aStart" type="button">开始</button></div></div></div>';
+  setPill("➗");
+  function makeQ(){
+    const lv=correct<5?1:correct<11?2:correct<18?3:4;
+    let q;
+    if(lv===1){ const a=randi(6,48),b=randi(5,39);
+      if(Math.random()<.5){ q=a+" + "+b; answer=a+b; }
+      else{ const x=Math.max(a,b),y=Math.min(a,b); q=x+" − "+y; answer=x-y; } }
+    else if(lv===2){ const a=randi(3,12),b=randi(3,9); q=a+" × "+b; answer=a*b; }
+    else if(lv===3){ const a=randi(12,89),b=randi(13,68);
+      if(Math.random()<.5){ q=a+" + "+b; answer=a+b; }
+      else{ const c=randi(3,9),d=randi(4,12); q=c+" × "+d+" + "+randi(3,19); answer=c*d+ +q.split("+ ")[1]; } }
+    else{ const b=randi(3,12),ans=randi(4,15); q=(b*ans)+" ÷ "+b; answer=ans;
+      if(Math.random()<.5){ const a=randi(6,15),c=randi(3,9),d=randi(4,20); q=a+" × "+c+" − "+d; answer=a*c-d; } }
+    const opts=new Set([answer]);
+    while(opts.size<4){
+      const d=pick([-12,-10,-5,-3,-2,-1,1,2,3,5,10,12]);
+      if(answer+d>=0) opts.add(answer+d);
+    }
+    const arr=[...opts].sort(()=>Math.random()-.5);
+    $("#aBody").innerHTML='<div class="question">'+q+' = ?</div><div class="grid2">'+
+      arr.map(v=>'<button class="opt" type="button" data-v="'+v+'">'+v+'</button>').join("")+'</div>'+
+      '<p class="hint">第 '+(correct+1)+' 题 · 难度 Lv'+lv+(streak>=3?' · <b>'+streak+' 连对</b>':'')+'</p>';
+    lock=false;
+    stage.querySelectorAll(".opt").forEach(b=>{
+      b.onclick=()=>{
+        if(!playing||lock) return;
+        lock=true;
+        const v=+b.dataset.v;
+        if(v===answer){
+          correct++; streak++;
+          score+=10+Math.min(15,streak*2);
+          b.classList.add("right"); good();
+        }else{
+          streak=0; deadline-=2000;
+          b.classList.add("wrong"); bad();
+          stage.querySelectorAll(".opt").forEach(o=>{ if(+o.dataset.v===answer) o.classList.add("right"); });
+        }
+        $("#aScore").textContent=score;
+        $("#aRight").textContent=correct;
+        setPill(score+" 分");
+        after(()=>{ if(playing) makeQ(); }, v===answer?260:650);
+      };
+    });
+  }
+  $("#aStart").onclick=()=>{
+    playing=true; good();
+    deadline=Date.now()+secs*1000;
+    every(()=>{
+      if(!playing) return;
+      left=Math.max(0,deadline-Date.now())/1000;
+      $("#aLeft").textContent=Math.ceil(left)+"s";
+      const bar=$("#aBar");
+      bar.style.width=(left/secs*100)+"%";
+      bar.className=left<10?"low":"";
+      if(left<=0) end();
+    },100);
+    makeQ();
+  };
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers(); bad();
+    const rec=record("math",score,true,"最佳 "+score+" 分");
+    stage.innerHTML=resultHTML(score+"","#ff9f0a",
+      correct>=18?"算得飞快":correct>=12?"脑子很灵光":correct>=7?"不错，继续练":"热身完毕",
+      secs+" 秒答对 "+correct+" 题 · 得分 "+score+"<br>连对加分越多，稳住别乱点",rec);
+    setPill(score+" 分");
+    bindResult(gameMath);
+  }
+}
+
+/* ============ 8. 颜色陷阱 ============ */
+function gameStroop(){
+  const cols=[["红","#ff453a"],["蓝","#0a84ff"],["绿","#30d158"],["黄","#ffd60a"],["紫","#bf5af2"],["橙","#ff9f0a"]];
+  const secs=30;
+  let score=0, streak=0, right=0, left=secs, playing=false, ink=0, lock=false, deadline=0;
+  stage.innerHTML =
+    infoRow([["分数","0","tScore"],["连对","0","tStreak"],["剩余",secs+"s","tLeft"]]) +
+    '<div class="timerbar"><i id="tBar" style="width:100%"></i></div>'+
+    '<div id="tBody"><div class="result" style="padding:18px 14px">'+
+    '<div class="rt">颜色陷阱</div>'+
+    '<div class="rl">字写的是一个颜色，墨水是另一个<br>点<b>墨水</b>的颜色，别被字骗了<br>每连对 8 个，奖励 +3 秒</div>'+
+    '<div class="btnrow"><button class="bigbtn green" id="tStart" type="button">开始</button></div></div></div>';
+  setPill("🎨");
+  function makeQ(){
+    const word=randi(0,5);
+    do{ ink=randi(0,5); }while(ink===word);
+    const others=cols.map((_,i)=>i).filter(i=>i!==ink).sort(()=>Math.random()-.5).slice(0,3);
+    const opts=[ink,...others].sort(()=>Math.random()-.5);
+    $("#tBody").innerHTML=
+      '<div class="question word" style="color:'+cols[ink][1]+'">'+cols[word][0]+'</div>'+
+      '<div class="grid2">'+opts.map(i=>
+        '<button class="opt" type="button" data-i="'+i+'" style="background:'+cols[i][1]+';color:#000">'+cols[i][0]+'</button>'
+      ).join("")+'</div><p class="hint">点墨水的颜色</p>';
+    lock=false;
+    stage.querySelectorAll(".opt").forEach(b=>{
+      b.onclick=()=>{
+        if(!playing||lock) return;
+        lock=true;
+        if(+b.dataset.i===ink){
+          right++; streak++;
+          score+=10+Math.min(20,streak*2);
+          if(streak%8===0){ deadline+=3000; $("#tLeft").textContent=Math.ceil(left+3)+"s"; }
+          b.classList.add("right"); good();
+        }else{
+          streak=0; b.classList.add("wrong"); bad();
+          stage.querySelectorAll(".opt").forEach(o=>{ if(+o.dataset.i===ink) o.style.outline="4px solid #fff"; });
+        }
+        $("#tScore").textContent=score;
+        $("#tStreak").textContent=streak;
+        setPill(score+" 分");
+        after(()=>{ if(playing) makeQ(); }, +b.dataset.i===ink?240:620);
+      };
+    });
+  }
+  $("#tStart").onclick=()=>{
+    playing=true; good();
+    deadline=Date.now()+secs*1000;
+    every(()=>{
+      if(!playing) return;
+      left=Math.max(0,deadline-Date.now())/1000;
+      $("#tLeft").textContent=Math.ceil(left)+"s";
+      const bar=$("#tBar");
+      bar.style.width=Math.min(100,left/secs*100)+"%";
+      bar.className=left<8?"low":"";
+      if(left<=0) end();
+    },100);
+    makeQ();
+  };
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers();
+    const rec=record("stroop",score,true,"最佳 "+score+" 分");
+    if(right>=15) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#bf5af2",
+      right>=20?"眼睛和脑子都快":right>=13?"没被字骗到几次":"有点晕，正常",
+      secs+" 秒答对 "+right+" 个 · 得分 "+score+"<br>只看颜色，不读字，就快了",rec);
+    setPill(score+" 分");
+    bindResult(gameStroop);
+  }
+}
+
+/* ============ 9. 猜数字 ============ */
+let guessLevel=1;
+function gameGuess(){
+  const max=guessLevel===1?50:guessLevel===2?100:guessLevel===3?200:500;
+  const maxTry=Math.ceil(Math.log2(max))+2;
+  const secret=randi(1,max);
+  let lo=1, hi=max, cur=Math.round(max/2), tries=0, done=false;
+  stage.innerHTML =
+    infoRow([["关卡","第 "+guessLevel+" 关","gLv"],["范围","1–"+max,"gRange"],["剩余机会",maxTry,"gTry"]]) +
+    '<div class="guess-num" id="gNum">'+cur+'</div>'+
+    '<div class="rangebar"><i id="gBar"></i></div>'+
+    '<div class="rangelabels"><span id="gLo">1</span><span id="gHi">'+max+'</span></div>'+
+    '<div class="stepper">'+
+      '<button type="button" data-d="-10">−10</button><button type="button" data-d="-1">−1</button>'+
+      '<button type="button" data-d="1">+1</button><button type="button" data-d="10">+10</button></div>'+
+    '<button class="bigbtn" id="gGo" type="button">猜这个数</button>'+
+    '<p class="hint" id="gMsg">我心里想了一个 1–'+max+' 的数<br>'+maxTry+' 次机会，猜中过关</p>';
+  setPill("🔢");
+  function sync(){
+    cur=Math.max(lo,Math.min(hi,cur));
+    $("#gNum").textContent=cur;
+    $("#gLo").textContent=lo; $("#gHi").textContent=hi;
+    $("#gRange").textContent=lo+"–"+hi;
+    $("#gTry").textContent=maxTry-tries;
+    const bar=$("#gBar");
+    bar.style.left=((lo-1)/max*100)+"%";
+    bar.style.width=Math.max(2,(hi-lo+1)/max*100)+"%";
+  }
+  stage.querySelectorAll(".stepper button").forEach(b=>{
+    b.onclick=()=>{ if(done) return; cur+=+b.dataset.d; buzz(6); sync(); };
+  });
+  $("#gGo").onclick=()=>{
+    if(done) return;
+    tries++;
+    if(cur===secret){
+      done=true;
+      const score=100+(maxTry-tries)*30+guessLevel*20;
+      const rec=record("guess",score,true,"最佳 "+score+" 分");
+      guessLevel++; fanfare();
+      stage.innerHTML=resultHTML("🎯","","猜中了！就是 "+secret,
+        "用了 "+tries+" 次 · 得分 "+score+"<br>下一关范围更大：1–"+(guessLevel===2?100:guessLevel===3?200:500),rec);
+      setPill(score+" 分");
+      bindResult(gameGuess);
+      return;
+    }
+    if(cur<secret){ lo=Math.max(lo,cur+1); $("#gMsg").innerHTML="<b>小了</b>，往大猜"; }
+    else{ hi=Math.min(hi,cur-1); $("#gMsg").innerHTML="<b>大了</b>，往小猜"; }
+    bad(); sync();
+    if(tries>=maxTry){
+      done=true;
+      plays++; const rec=false;
+      after(()=>{
+        stage.innerHTML=resultHTML("💥","","没机会了，是 "+secret,
+          "范围已经缩到 "+lo+"–"+hi+"<br>小窍门：每次猜正中间，范围减半",rec);
+        setPill("第 "+guessLevel+" 关");
+        bindResult(gameGuess);
+      },800);
+    }
+  };
+  sync();
+}
+
+/* ============ 10. 贪吃蛇 ============ */
+function gameSnake(){
+  const N=12;
+  let snake, dir, nextDir, food, score, speed, timer=null, playing=false, dead=false;
+  stage.innerHTML =
+    infoRow([["分数","0","nScore"],["长度","3","nLen"],["速度","Lv1","nSpeed"]]) +
+    '<div class="overlay-wrap"><canvas id="snakeCanvas" width="360" height="360"></canvas>'+
+    '<div class="overlay" id="nOverlay"><div class="ot">贪吃蛇</div>'+
+    '<div class="os">吃苹果变长，越吃越快<br>别撞墙，也别咬到自己<br>用下面方向键，或在画面上滑动</div>'+
+    '<button class="bigbtn green" id="nStart" type="button">开始</button></div></div>'+
+    '<div class="dpad">'+
+      '<button type="button" data-d="left" aria-label="左">◀</button>'+
+      '<button type="button" data-d="up" aria-label="上">▲</button>'+
+      '<button type="button" data-d="down" aria-label="下">▼</button>'+
+      '<button type="button" data-d="right" aria-label="右">▶</button></div>';
+  setPill("🐍");
+  const cv=$("#snakeCanvas"), ctx=cv.getContext("2d");
+  const cell=cv.width/N;
+  function placeFood(){
+    do{ food={x:randi(0,N-1),y:randi(0,N-1)}; }
+    while(snake.some(s=>s.x===food.x&&s.y===food.y));
+  }
+  function reset(){
+    snake=[{x:5,y:6},{x:4,y:6},{x:3,y:6}];
+    dir={x:1,y:0}; nextDir=dir; score=0; speed=1; dead=false;
+    placeFood(); draw(); sync();
+  }
+  function sync(){
+    $("#nScore").textContent=score;
+    $("#nLen").textContent=snake.length;
+    $("#nSpeed").textContent="Lv"+speed;
+    setPill(score+" 分");
+  }
+  function draw(){
+    ctx.fillStyle="#101d12"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.lineWidth=1;
+    for(let i=1;i<N;i++){
+      ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,cv.height);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(cv.width,i*cell);ctx.stroke();
+    }
+    /* apple */
+    ctx.fillStyle="#ff453a";
+    ctx.beginPath();
+    ctx.arc((food.x+.5)*cell,(food.y+.55)*cell,cell*.34,0,7); ctx.fill();
+    ctx.strokeStyle="#30d158"; ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo((food.x+.5)*cell,(food.y+.25)*cell);
+    ctx.quadraticCurveTo((food.x+.72)*cell,(food.y+.05)*cell,(food.x+.85)*cell,(food.y+.18)*cell);ctx.stroke();
+    /* snake */
+    snake.forEach((s,i)=>{
+      ctx.fillStyle=i===0?"#30d158":"rgba(48,209,88,"+(0.85-i/snake.length*.45)+")";
+      const pad=i===0?1.5:2.5;
+      ctx.beginPath();
+      ctx.roundRect(s.x*cell+pad,s.y*cell+pad,cell-pad*2,cell-pad*2,7);
+      ctx.fill();
+    });
+    /* eyes */
+    const h=snake[0], ex=dir.x, ey=dir.y;
+    ctx.fillStyle="#062b12";
+    [-1,1].forEach(side=>{
+      ctx.beginPath();
+      ctx.arc((h.x+.5+ex*.16-ey*.17*side)*cell,(h.y+.5+ey*.16+ex*.17*side)*cell,2.6,0,7);
+      ctx.fill();
+    });
+  }
+  function step(){
+    dir=nextDir;
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||
+       snake.some(s=>s.x===head.x&&s.y===head.y)){
+      die(); return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      score+=10; good();
+      if(score%50===0 && speed<8){
+        speed++; clearInterval(timer);
+        timer=every(step,Math.max(95,240-speed*20));
+      }
+      placeFood();
+    }else snake.pop();
+    draw(); sync();
+  }
+  function die(){
+    dead=true; playing=false; clearInterval(timer); bad(); buzz([60,50,60]);
+    const rec=record("snake",score,true,"最佳 "+score+" 分");
+    after(()=>{
+      stage.innerHTML=resultHTML(score+"","#30d158",
+        score>=150?"蛇王！":score>=80?"吃得很肥了":score>=40?"不错，再来":"撞上了",
+        "得分 "+score+" · 长度 "+snake.length+" · 速度 Lv"+speed+"<br>贴着边走，留好转弯的空",rec);
+      setPill(score+" 分");
+      bindResult(gameSnake);
+    },700);
+  }
+  function setDir(name){
+    const map={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};
+    const d=map[name];
+    if(!d) return;
+    if(d.x===-dir.x&&d.y===-dir.y) return; /* no reverse */
+    nextDir=d; buzz(6);
+  }
+  stage.querySelectorAll(".dpad button").forEach(b=>{
+    b.onclick=()=>setDir(b.dataset.d);
+  });
+  let tx=0,ty=0;
+  cv.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  cv.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<18) return;
+    setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+  },{passive:true});
+  document.onkeydown=e=>{
+    const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+    if(map[e.key]&&playing){ e.preventDefault(); setDir(map[e.key]); }
+  };
+  $("#nStart").onclick=()=>{
+    $("#nOverlay").remove(); playing=true; good();
+    timer=every(step,220);
+  };
+  reset();
+}
+
+/* ============ shared engine: timed choice games ============ */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function choiceGame(id,secs,gen,praise){
+  let score=0,streak=0,right=0,total=0,playing=true,lock=false,qid=0;
+  let deadline=Date.now()+secs*1000;
+  stage.innerHTML=
+    infoRow([["分数","0","qScore"],["连对","0","qStreak"],["剩余",secs+"s","qLeft"]])+
+    '<div class="timerbar"><i id="qBar" style="width:100%"></i></div><div id="qBody"></div>';
+  setPill("0 分");
+  every(()=>{
+    if(!playing) return;
+    const left=Math.max(0,deadline-Date.now())/1000;
+    const el=$("#qLeft"); if(!el) return;
+    el.textContent=Math.ceil(left)+"s";
+    const bar=$("#qBar"); bar.style.width=Math.min(100,left/secs*100)+"%";
+    bar.className=left<8?"low":"";
+    if(left<=0) end();
+  },100);
+  function ask(){
+    if(!playing) return;
+    qid++; const my=qid;
+    const q=gen({streak,right,total});
+    total++;
+    $("#qBody").innerHTML=q.html+'<div class="grid2">'+q.options.map((o,i)=>
+      '<button class="opt small" type="button" data-i="'+i+'"'+(o.style?' style="'+o.style+'"':'')+'>'+o.t+'</button>'
+    ).join("")+'</div>'+(q.hint?'<p class="hint">'+q.hint+'</p>':'');
+    lock=false;
+    stage.querySelectorAll("#qBody .opt").forEach(b=>{
+      b.onclick=()=>{
+        if(!playing||lock) return;
+        lock=true;
+        const o=q.options[+b.dataset.i];
+        if(o.ok){
+          right++; streak++;
+          score+=10+Math.min(20,streak*2);
+          if(streak>0&&streak%8===0) deadline+=3000;
+          b.classList.add("right"); good();
+        }else{
+          streak=0; deadline-=1500;
+          b.classList.add("wrong"); bad();
+          stage.querySelectorAll("#qBody .opt").forEach((x,i)=>{ if(q.options[i].ok) x.classList.add("right"); });
+        }
+        $("#qScore").textContent=score;
+        $("#qStreak").textContent=streak;
+        setPill(score+" 分");
+        after(()=>{ if(playing&&my===qid) ask(); }, o.ok?260:780);
+      };
+    });
+    if(q.onShow) q.onShow((fn,ms)=>after(()=>{ if(playing&&my===qid) fn(); },ms));
+  }
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers();
+    const rec=record(id,score,true,"最佳 "+score+" 分");
+    if(right>=14) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#64d2ff",
+      right>=16?praise[0]:right>=10?praise[1]:right>=5?praise[2]:"热身完毕",
+      secs+" 秒答对 "+right+" / "+total+" 题 · 得分 "+score+"<br>连对 8 个奖励 +3 秒，答错扣 1.5 秒",rec);
+    setPill(score+" 分");
+    bindResult(()=>choiceGame(id,secs,gen,praise));
+  }
+  ask();
+}
+function opts4(correct,wrongs,fmt){
+  fmt=fmt||(x=>x);
+  return shuffle([{t:fmt(correct),ok:true}].concat(wrongs.slice(0,3).map(w=>({t:fmt(w),ok:false}))));
+}
+
+/* ============ 11. 认时钟 ============ */
+function clockSVG(h,m){
+  const ha=(h%12)*30+m*.5, ma=m*6;
+  let ticks="";
+  for(let i=0;i<12;i++){
+    const a=i*30*Math.PI/180, big=i%3===0;
+    ticks+='<line x1="'+(100+Math.sin(a)*(big?76:82))+'" y1="'+(100-Math.cos(a)*(big?76:82))+
+      '" x2="'+(100+Math.sin(a)*90)+'" y2="'+(100-Math.cos(a)*90)+
+      '" stroke="#fff" stroke-width="'+(big?5:2.5)+'" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 200 200" style="width:min(58vw,210px);display:block;margin:0 auto">'+
+    '<circle cx="100" cy="100" r="96" fill="#1c1c1e" stroke="#38383a" stroke-width="3"/>'+ticks+
+    '<line x1="100" y1="100" x2="'+(100+Math.sin(ha*Math.PI/180)*52)+'" y2="'+(100-Math.cos(ha*Math.PI/180)*52)+'" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'+
+    '<line x1="100" y1="100" x2="'+(100+Math.sin(ma*Math.PI/180)*78)+'" y2="'+(100-Math.cos(ma*Math.PI/180)*78)+'" stroke="#ff9f0a" stroke-width="6" stroke-linecap="round"/>'+
+    '<circle cx="100" cy="100" r="7" fill="#ff9f0a"/></svg>';
+}
+function gameClock(){
+  choiceGame("clocktime",40,ctx=>{
+    const h=randi(1,12);
+    const m=ctx.right<4?pick([0,15,30,45]):randi(0,11)*5;
+    const fmt=t=>t[0]+":"+String(t[1]).padStart(2,"0");
+    const wrongs=shuffle([[h%12+1,m],[h,(m+15)%60],[h===1?12:h-1,m],[h,(m+45)%60],[h%12+1,(m+30)%60]])
+      .filter(t=>!(t[0]===h&&t[1]===m));
+    const seen=new Set(), uniq=[];
+    wrongs.forEach(t=>{const k=fmt(t); if(!seen.has(k)){seen.add(k);uniq.push(t);}});
+    return {html:'<div class="promptbox">'+clockSVG(h,m)+'<div class="qsub">短针是时，长针是分，现在几点？</div></div>',
+      options:opts4([h,m],uniq,fmt)};
+  },["看表高手","认得很准","有点绕，正常"]);
+}
+
+/* ============ 12. 颜色混合 ============ */
+function gameColorMix(){
+  const mixes=[
+    ["红","黄","橙","#ff9f0a"],["蓝","黄","绿","#30d158"],["红","蓝","紫","#bf5af2"],
+    ["红","白","粉","#ff8fab"],["蓝","白","浅蓝","#64d2ff"],["黄","蓝","绿","#30d158"],
+    ["橙","蓝","棕","#a9744f"],["紫","黄","灰褐","#8e7b6b"],["绿","红","棕","#a9744f"],
+    ["黑","白","灰","#8e8e93"],["红","绿","棕黄","#b08900"],["蓝","橙","灰棕","#7a6a5f"]
+  ];
+  const names=["橙","绿","紫","粉","浅蓝","棕","灰","黄","蓝","红"];
+  choiceGame("colormix",35,()=>{
+    const m=pick(mixes);
+    const wrongs=shuffle(names.filter(n=>n!==m[2])).slice(0,3);
+    return {html:'<div class="promptbox"><div class="qtext">'+m[0]+' + '+m[1]+' = ?</div>'+
+      '<div class="qsub">两种颜料混在一起是什么颜色</div></div>',
+      options:opts4(m[2],wrongs)};
+  },["调色大师","颜色感不错","混着混着就熟了"]);
+}
+
+/* ============ 13. 成语填空 ============ */
+function gameIdiom(){
+  const bank=[
+    ["画蛇添_","足",["脚","手","尾"]],["守株待_","兔",["猫","狗","鸟"]],["亡羊补_","牢",["圈","墙","洞"]],
+    ["井底之_","蛙",["鱼","虾","龟"]],["对牛弹_","琴",["鼓","笛","筝"]],["狐假虎_","威",["势","力","风"]],
+    ["杯弓蛇_","影",["形","像","迹"]],["掩耳盗_","铃",["钟","鼓","锣"]],["刻舟求_","剑",["刀","鱼","船"]],
+    ["揠苗助_","长",["高","大","生"]],["自相矛_","盾",["矛","枪","刀"]],["叶公好_","龙",["虎","蛇","凤"]],
+    ["滥竽充_","数",["量","个","名"]],["买椟还_","珠",["玉","宝","金"]],["鹤立鸡_","群",["窝","队","中"]],
+    ["一目十_","行",["页","字","里"]],["三心二_","意",["想","念","思"]],["四面八_","方",["面","边","向"]],
+    ["五颜六_","色",["彩","光","样"]],["七上八_","下",["上","左","右"]],["九牛一_","毛",["角","力","身"]],
+    ["十全十_","美",["好","满","全"]],["百发百_","中",["准","打","射"]],["千方百_","计",["法","想","谋"]]
+  ];
+  let queue=shuffle(bank);
+  choiceGame("idiom",45,()=>{
+    if(!queue.length) queue=shuffle(bank);
+    const q=queue.pop();
+    return {html:'<div class="promptbox"><div class="qtext" style="font-size:38px;letter-spacing:.08em">'+q[0]+'</div>'+
+      '<div class="qsub">空缺处填哪个字</div></div>',
+      options:opts4(q[1],q[2])};
+  },["成语大王","语文功底不错","多读多记就熟了"]);
+}
+
+/* ============ 14. 知识问答 ============ */
+function gameQuiz(){
+  const bank=[
+    ["中国的首都是哪里？","北京",["上海","西安","南京"]],
+    ["太阳从哪个方向升起？","东边",["西边","南边","北边"]],
+    ["一年有几个月？","12 个",["10 个","11 个","13 个"]],
+    ["水在标准气压下多少度沸腾？","100°C",["90°C","80°C","120°C"]],
+    ["哪种动物是哺乳动物？","海豚",["鲨鱼","企鹅","章鱼"]],
+    ["地球绕太阳一圈要多久？","约 365 天",["约 30 天","约 24 小时","约 100 天"]],
+    ["足球比赛每队上场几人？","11 人",["9 人","10 人","7 人"]],
+    ["哪个星球离太阳最近？","水星",["金星","火星","地球"]],
+    ["人体最大的器官是？","皮肤",["肝脏","心脏","肺"]],
+    ["冰融化成水是？","物理变化",["化学变化","燃烧","发酵"]],
+    ["长江最后流入哪个海？","东海",["黄海","南海","渤海"]],
+    ["奥运会几年举办一次？","4 年",["2 年","3 年","5 年"]],
+    ["哪种气体供人呼吸？","氧气",["氮气","二氧化碳","氢气"]],
+    ["三角形内角和是多少？","180°",["90°","270°","360°"]],
+    ["蜜蜂采蜜主要靠什么？","花蜜",["树叶","露水","果实"]],
+    ["月亮本身会发光吗？","不会，反射阳光",["会","只在满月会","会发弱光"]],
+    ["钢琴一共有多少个琴键？","88 个",["76 个","96 个","64 个"]],
+    ["大熊猫主要吃什么？","竹子",["竹笋以外的草","鱼","蜂蜜"]],
+    ["指南针的指针指向？","南北方",["东西方","太阳","北极星"]],
+    ["一天有多少分钟？","1440 分钟",["1240 分钟","1600 分钟","720 分钟"]],
+    ["哪种乐器靠弦发声？","小提琴",["小号","鼓","长笛"]],
+    ["彩虹通常有几种颜色？","7 种",["5 种","6 种","8 种"]],
+    ["企鹅主要生活在哪里？","南极附近",["北极","赤道","沙漠"]],
+    ["电脑的 CPU 是什么？","中央处理器",["显示器","键盘","硬盘"]],
+    ["植物光合作用需要？","阳光",["月光","风","声音"]],
+    ["哪个节日吃月饼？","中秋节",["端午节","重阳节","元宵节"]]
+  ];
+  let queue=shuffle(bank);
+  choiceGame("quiz",50,()=>{
+    if(!queue.length) queue=shuffle(bank);
+    const q=queue.pop();
+    return {html:'<div class="promptbox"><div class="qtext">'+q[0]+'</div></div>',
+      options:opts4(q[1],q[2])};
+  },["知识渊博","懂得不少","多看多记"]);
+}
+
+/* ============ 15. 奇偶质数快判 ============ */
+function gameParity(){
+  const isPrime=n=>{ if(n<2) return false; for(let i=2;i*i<=n;i++) if(n%i===0) return false; return true; };
+  choiceGame("parity",35,ctx=>{
+    const primeMode=ctx.total%2===1;
+    const n=primeMode?randi(2,60+ctx.right*4):randi(11,199+ctx.right*20);
+    if(primeMode){
+      const p=isPrime(n);
+      return {html:'<div class="promptbox"><div class="qtext" style="font-size:56px">'+n+'</div><div class="qsub">质数还是合数？（1 和它本身以外没别的因数 = 质数）</div></div>',
+        options:shuffle([{t:"质数",ok:p},{t:"合数",ok:!p}])};
+    }
+    const odd=n%2===1;
+    return {html:'<div class="promptbox"><div class="qtext" style="font-size:56px">'+n+'</div><div class="qsub">奇数还是偶数？</div></div>',
+      options:shuffle([{t:"奇数",ok:odd},{t:"偶数",ok:!odd}])};
+  },["数感超强","判断很快","看个位就够了"]);
+}
+
+/* ============ 16. 方向反应 ============ */
+function gameArrow(){
+  const dirs=[["⬆","上"],["⬇","下"],["⬅","左"],["➡","右"]];
+  const opp=[1,0,3,2];
+  choiceGame("arrow",30,ctx=>{
+    const d=randi(0,3);
+    const reverse=ctx.right>=5&&Math.random()<.45;
+    const answer=reverse?opp[d]:d;
+    return {html:'<div class="promptbox"><span class="big-emoji" style="color:'+(reverse?"#ff453a":"#30d158")+'">'+dirs[d][0]+'</span>'+
+      '<div class="qsub">'+(reverse?"红色箭头：点<b>反方向</b>":"绿色箭头：点它指的方向")+'</div></div>',
+      options:dirs.map((x,i)=>({t:x[0]+" "+x[1],ok:i===answer}))};
+  },["反应如电","方向感很好","先看颜色再点"]);
+}
+
+/* ============ 17. 快速分类 ============ */
+function gameSort(){
+  const pairs=[
+    [["水果",["🍎","🍌","🍇","🍓","🍑","🍍","🥝","🍉"]],["动物",["🐶","🐱","🐰","🦊","🐼","🦁","🐸","🐵"]]],
+    [["蔬菜",["🥕","🥦","🌽","🍆","🥒","🧅"]],["交通工具",["🚗","🚌","🚲","✈️","🚢","🚂"]]],
+    [["乐器",["🎸","🎹","🎺","🥁","🎻","🪕"]],["运动",["⚽","🏀","🎾","🏓","🏸","🥊"]]],
+    [["天气",["☀️","🌧️","❄️","⛈️","🌈","☁️"]],["食物",["🍔","🍕","🍜","🍣","🍰","🌮"]]]
+  ];
+  choiceGame("sort",30,()=>{
+    const pair=pick(pairs);
+    const side=randi(0,1);
+    const item=pick(pair[side][1]);
+    return {html:'<div class="promptbox"><span class="big-emoji">'+item+'</span><div class="qsub">它属于哪一类？</div></div>',
+      options:pair.map((c,i)=>({t:c[0],ok:i===side}))};
+  },["分类小能手","眼疾手快","看清再点"]);
+}
+
+/* ============ 18. 找影子 ============ */
+function gameShadow(){
+  const shapes=["▲","●","■","◆","★","♥","⬟","⬢","✚","☾"];
+  const colors=["#ff453a","#ffd60a","#30d158","#64d2ff","#bf5af2","#ff9f0a"];
+  choiceGame("shadow",35,()=>{
+    const s=pick(shapes), c=pick(colors), rot=pick([0,45,90,135,180,225,270,315]);
+    const wrongs=shuffle(shapes.filter(x=>x!==s)).slice(0,3);
+    const opts=shuffle([{t:s,ok:true}].concat(wrongs.map(w=>({t:w,ok:false}))))
+      .map(o=>({t:'<span style="font-size:34px;color:#000">'+o.t+'</span>',ok:o.ok,style:"background:#3a3a3c"}));
+    return {html:'<div class="promptbox"><span class="big-emoji" style="color:'+c+';display:inline-block;transform:rotate('+rot+'deg)">'+s+'</span>'+
+      '<div class="qsub">哪个是它的影子？（转了方向也算）</div></div>',options:opts};
+  },["火眼金睛","观察力不错","只看轮廓，别管颜色"]);
+}
+
+/* ============ 19. 音高判断 ============ */
+function gamePitch(){
+  choiceGame("pitch",45,ctx=>{
+    const semis=Math.max(1,7-Math.floor(ctx.right/3));
+    const base=pick([330,392,440,523]);
+    const up=Math.random()<.5;
+    const f2=base*Math.pow(2,(up?semis:-semis)/12);
+    return {html:'<div class="promptbox"><span class="big-emoji">🎵</span>'+
+      '<div class="qsub">仔细听两个音，第二个更高还是更低？<br>（请开声音）</div></div>',
+      options:shuffle([{t:"第二个更高 ⬆",ok:up},{t:"第二个更低 ⬇",ok:!up}]),
+      onShow(later){ later(()=>beep(base,.4),250); later(()=>beep(f2,.45),850); }};
+  },["绝对音感","耳朵很灵","闭上眼睛听"]);
+}
+
+/* ============ 20. 图形计数 ============ */
+function gameCount(){
+  const pool=["🍎","⭐","🐶","🎈","🍀","🔵"];
+  choiceGame("count",45,ctx=>{
+    const size=ctx.right<5?4:5;
+    const target=pick(pool);
+    const others=pool.filter(x=>x!==target);
+    let cells=[], count=0;
+    for(let i=0;i<size*size;i++){
+      if(Math.random()<.38){ cells.push(target); count++; }
+      else cells.push(pick(others));
+    }
+    if(count===0){ cells[0]=target; count=1; }
+    const wrongs=shuffle([count+1,count-1,count+2,count-2,count+3].filter(x=>x>=0&&x!==count));
+    return {html:'<div class="promptbox"><div class="qtext">数一数有几个 '+target+'</div>'+
+      '<div class="shapegrid" id="countGrid" style="grid-template-columns:repeat('+size+',1fr);width:min(100%,'+(size*44)+'px)">'+
+      cells.map(c=>'<span>'+c+'</span>').join("")+'</div>'+
+      '<div class="qsub" id="countNote">马上会盖住，记好数量</div></div>',
+      options:opts4(count,wrongs,x=>x+" 个"),
+      onShow(later){ later(()=>{
+        const g=$("#countGrid"), n=$("#countNote");
+        if(g) g.style.visibility="hidden";
+        if(n) n.textContent="盖住了！刚才有几个 "+target+"？";
+      },1600); }};
+  },["数得又快又准","眼力不错","按行数，别漏"]);
+}
+
+/* ============ 21. 2048 ============ */
+function game2048(){
+  let grid=new Array(16).fill(0), score=0, over=false;
+  const colors={2:"#3a3a3c",4:"#48484a",8:"#b35c00",16:"#c2410c",32:"#d70015",64:"#a10035",
+    128:"#8a6d00",256:"#7a5c00",512:"#5e4b00",1024:"#3d2e8f",2048:"#248a3d"};
+  stage.innerHTML=
+    infoRow([["分数","0","n2Score"],["最大","2","n2Max"],["目标","2048","n2Goal"]])+
+    '<div class="board withctl" id="b2048" style="grid-template-columns:repeat(4,1fr)"></div>'+
+    '<div class="ctlrow"><button type="button" data-d="left">◀</button><button type="button" data-d="up">▲</button>'+
+    '<button type="button" data-d="down">▼</button><button type="button" data-d="right">▶</button></div>'+
+    '<p class="hint">相同数字撞在一起会合并<br>也可以在棋盘上滑动</p>';
+  setPill("0 分");
+  function spawn(){
+    const empty=grid.map((v,i)=>v?null:i).filter(v=>v!==null);
+    if(empty.length) grid[pick(empty)]=Math.random()<.9?2:4;
+  }
+  function render(){
+    $("#b2048").innerHTML=grid.map(v=>
+      '<div class="cell" style="background:'+(v?colors[v]||"#248a3d":"#1c1c1e")+';font-size:'+(v>=1000?17:v>=100?20:24)+'px">'+(v||"")+'</div>'
+    ).join("");
+    $("#n2Score").textContent=score;
+    $("#n2Max").textContent=Math.max(...grid);
+    setPill(score+" 分");
+  }
+  function slideLine(line){
+    const a=line.filter(v=>v); let gained=0;
+    for(let i=0;i<a.length-1;i++){
+      if(a[i]===a[i+1]){ a[i]*=2; gained+=a[i]; a.splice(i+1,1); }
+    }
+    while(a.length<4) a.push(0);
+    return {line:a,gained};
+  }
+  function move(dir){
+    if(over) return;
+    const before=grid.slice(); let gained=0;
+    for(let k=0;k<4;k++){
+      let idx=[];
+      for(let j=0;j<4;j++){
+        if(dir==="left") idx.push(k*4+j);
+        if(dir==="right") idx.push(k*4+(3-j));
+        if(dir==="up") idx.push(j*4+k);
+        if(dir==="down") idx.push((3-j)*4+k);
+      }
+      const r=slideLine(idx.map(i=>grid[i]));
+      gained+=r.gained;
+      idx.forEach((pos,j)=>grid[pos]=r.line[j]);
+    }
+    if(grid.every((v,i)=>v===before[i])){ buzz(8); return; }
+    score+=gained;
+    if(gained>=64) good(); else buzz(10);
+    spawn(); render();
+    const stuck=!grid.includes(0)&&!grid.some((v,i)=>
+      (i%4<3&&grid[i+1]===v)||(i<12&&grid[i+4]===v));
+    if(stuck){
+      over=true; bad();
+      const max=Math.max(...grid);
+      const rec=record("g2048",score,true,"最佳 "+score+" 分");
+      after(()=>{
+        stage.innerHTML=resultHTML(max+"","#ff9f0a",
+          max>=2048?"合出 2048，封神了":max>=512?"离 2048 不远了":max>=128?"棋盘满了":"棋盘满了",
+          "得分 "+score+" · 最大数字 "+max+"<br>小窍门：大数字固定在一个角落别乱动",rec);
+        setPill(score+" 分"); bindResult(game2048);
+      },700);
+    }
+  }
+  stage.querySelectorAll(".ctlrow button").forEach(b=>b.onclick=()=>move(b.dataset.d));
+  let tx=0,ty=0; const bd=$("#b2048");
+  bd.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  bd.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<20) return;
+    move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+  },{passive:true});
+  document.onkeydown=e=>{
+    const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+    if(map[e.key]){ e.preventDefault(); move(map[e.key]); }
+  };
+  spawn(); spawn(); render();
+}
+
+/* ============ 22. 扫雷 ============ */
+let minesLevel=1;
+function gameMines(){
+  const size=minesLevel===1?5:6;
+  const mineCount=3+minesLevel;
+  let mines=null, revealed=new Set(), flags=new Set(), flagMode=false, done=false, t0=Date.now();
+  stage.innerHTML=
+    infoRow([["关卡","第 "+minesLevel+" 关","miLv"],["雷数",mineCount,"miCount"],["已翻","0","miOpen"]])+
+    '<div class="board withctl" id="miBoard" style="grid-template-columns:repeat('+size+',1fr)"></div>'+
+    '<div class="ctlrow"><button type="button" id="miMode" class="small">🚩 插旗模式：关</button></div>'+
+    '<p class="hint">数字 = 周围 8 格里有几颗雷<br>把没雷的格子全翻开就过关，第一次点必安全</p>';
+  setPill("第 "+minesLevel+" 关");
+  const numColors=["","#64d2ff","#30d158","#ff453a","#bf5af2","#ff9f0a","#64d2ff","#fff","#8e8e93"];
+  function neighbors(i){
+    const x=i%size,y=Math.floor(i/size),out=[];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const nx=x+dx,ny=y+dy;
+      if(nx>=0&&ny>=0&&nx<size&&ny<size&&!(dx===0&&dy===0)) out.push(ny*size+nx);
+    }
+    return out;
+  }
+  function plant(safe){
+    const banned=new Set([safe,...neighbors(safe)]);
+    mines=new Set();
+    while(mines.size<mineCount){
+      const i=randi(0,size*size-1);
+      if(!banned.has(i)) mines.add(i);
+    }
+  }
+  function count(i){ return neighbors(i).filter(n=>mines.has(n)).length; }
+  function render(){
+    $("#miBoard").innerHTML=Array.from({length:size*size},(_,i)=>{
+      let label="",style="background:var(--card2)";
+      if(revealed.has(i)){
+        if(mines&&mines.has(i)){ label="💣"; style="background:#5c1a1a"; }
+        else{ const c=count(i); label=c||""; style="background:#101012;color:"+numColors[c]; }
+      }else if(flags.has(i)){ label="🚩"; }
+      return '<button class="cell" type="button" data-i="'+i+'" style="'+style+'">'+label+'</button>';
+    }).join("");
+    $("#miOpen").textContent=revealed.size;
+    stage.querySelectorAll("#miBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  }
+  function reveal(i){
+    if(revealed.has(i)||flags.has(i)) return;
+    revealed.add(i);
+    if(!mines.has(i)&&count(i)===0) neighbors(i).forEach(reveal);
+  }
+  function tap(i){
+    if(done) return;
+    if(flagMode&&!revealed.has(i)){
+      flags.has(i)?flags.delete(i):flags.add(i);
+      buzz(10); render(); return;
+    }
+    if(flags.has(i)||revealed.has(i)) return;
+    if(!mines){ plant(i); t0=Date.now(); }
+    if(mines.has(i)){
+      done=true; revealed.add(i); mines.forEach(m=>revealed.add(m));
+      bad(); buzz([60,50,80]); render();
+      plays++;
+      after(()=>{
+        stage.innerHTML=resultHTML("💥","","踩雷了",
+          "翻开了 "+(revealed.size-mineCount)+" 格 · 第 "+minesLevel+" 关<br>先插旗标记可疑格，再翻安全的",false);
+        setPill("第 "+minesLevel+" 关"); bindResult(gameMines);
+      },900);
+      return;
+    }
+    reveal(i); good(); render();
+    if(revealed.size===size*size-mineCount){
+      done=true;
+      const secs=Math.round((Date.now()-t0)/1000);
+      const score=minesLevel*200+Math.max(0,300-secs*5);
+      const rec=record("mines",score,true,"最佳 "+score+" 分");
+      minesLevel++; fanfare();
+      after(()=>{
+        stage.innerHTML=resultHTML("🏆","","排雷成功！",
+          "用时 "+secs+" 秒 · 得分 "+score+"<br>下一关 "+(minesLevel===2?"6×6，":"")+(3+minesLevel)+" 颗雷",rec);
+        setPill(score+" 分"); bindResult(gameMines);
+      },600);
+    }
+  }
+  $("#miMode").onclick=e=>{
+    flagMode=!flagMode;
+    e.currentTarget.textContent="🚩 插旗模式："+(flagMode?"开":"关");
+    e.currentTarget.classList.toggle("on",flagMode);
+    buzz(10);
+  };
+  render();
+}
+
+/* ============ 23. 翻牌记忆 ============ */
+let flipLevel=1;
+function gameFlip(){
+  const pairs=Math.min(8,3+flipLevel);
+  const icons=shuffle(["🍎","🐶","⭐","🎈","🍀","🚗","🎸","🐼","🍓","⚽"]).slice(0,pairs);
+  const deck=shuffle(icons.concat(icons));
+  let open=[], matched=new Set(), moves=0, lock=false, t0=Date.now();
+  stage.innerHTML=
+    infoRow([["关卡","第 "+flipLevel+" 关","fLv"],["配对","0 / "+pairs,"fPair"],["步数","0","fMoves"]])+
+    '<div class="board" id="fBoard" style="grid-template-columns:repeat(4,1fr)"></div>'+
+    '<p class="hint">翻开两张一样的就配对成功<br>记住每张牌的位置，步数越少分越高</p>';
+  setPill("第 "+flipLevel+" 关");
+  function render(){
+    $("#fBoard").innerHTML=deck.map((icon,i)=>{
+      const up=open.includes(i)||matched.has(i);
+      return '<button class="cell" type="button" data-i="'+i+'" style="font-size:26px;background:'+
+        (matched.has(i)?"#14532d":up?"#3a3a3c":"#0a3d91")+'">'+(up?icon:"？")+'</button>';
+    }).join("");
+    $("#fPair").textContent=(matched.size/2)+" / "+pairs;
+    $("#fMoves").textContent=moves;
+    stage.querySelectorAll("#fBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  }
+  function tap(i){
+    if(lock||open.includes(i)||matched.has(i)) return;
+    open.push(i); buzz(8); render();
+    if(open.length<2) return;
+    moves++; lock=true;
+    const [a,b]=open;
+    if(deck[a]===deck[b]){
+      matched.add(a); matched.add(b); open=[]; lock=false; good(); render();
+      if(matched.size===deck.length){
+        const secs=Math.round((Date.now()-t0)/1000);
+        const score=Math.max(100,pairs*200-moves*15-secs*2)+flipLevel*50;
+        const rec=record("flip",score,true,"最佳 "+score+" 分");
+        flipLevel++; fanfare();
+        after(()=>{
+          stage.innerHTML=resultHTML(score+"","#64d2ff","全部配对！",
+            pairs+" 对牌 · "+moves+" 步 · "+secs+" 秒<br>下一关 "+Math.min(8,3+flipLevel)+" 对牌",rec);
+          setPill(score+" 分"); bindResult(gameFlip);
+        },650);
+      }
+    }else{
+      after(()=>{ open=[]; lock=false; render(); },750);
+    }
+    render();
+  }
+  render();
+}
+
+/* ============ 24. 井字棋 ============ */
+function gameTtt(){
+  let board, score=0, streak=0, lives=3, busy=false;
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  stage.innerHTML=
+    infoRow([["分数","0","ttScore"],["连胜","0","ttStreak"],["生命",'<span class="hearts">♥♥♥</span>',"ttLives"]])+
+    '<div class="board" id="ttBoard" style="grid-template-columns:repeat(3,1fr)"></div>'+
+    '<p class="hint" id="ttMsg">你先下，三个连成一线就赢<br>赢得越多电脑越聪明，输了扣一颗心</p>';
+  setPill("0 分");
+  function winner(b){
+    for(const L of lines) if(b[L[0]]&&b[L[0]]===b[L[1]]&&b[L[1]]===b[L[2]]) return b[L[0]];
+    return b.every(v=>v)?"draw":null;
+  }
+  function minimax(b,isMax){
+    const w=winner(b);
+    if(w==="O") return 10; if(w==="X") return -10; if(w==="draw") return 0;
+    let best=isMax?-99:99;
+    for(let i=0;i<9;i++) if(!b[i]){
+      b[i]=isMax?"O":"X";
+      const s=minimax(b,!isMax);
+      b[i]="";
+      best=isMax?Math.max(best,s):Math.min(best,s);
+    }
+    return best;
+  }
+  function cpuMove(){
+    const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+    const smartProb=Math.min(.95,.45+streak*.12);
+    if(Math.random()>smartProb) return pick(empty);
+    let best=-99,moves=[];
+    empty.forEach(i=>{
+      board[i]="O"; const s=minimax(board,false); board[i]="";
+      if(s>best){best=s;moves=[i];} else if(s===best) moves.push(i);
+    });
+    return pick(moves);
+  }
+  function sync(){
+    $("#ttScore").textContent=score;
+    $("#ttStreak").textContent=streak;
+    $("#ttLives").innerHTML='<span class="hearts">'+"♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives))+'</span>';
+    setPill(score+" 分");
+  }
+  function render(){
+    $("#ttBoard").innerHTML=board.map((v,i)=>
+      '<button class="cell" type="button" data-i="'+i+'" style="font-size:44px;color:'+
+      (v==="X"?"#64d2ff":"#ff375f")+'">'+v+'</button>').join("");
+    stage.querySelectorAll("#ttBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+    sync();
+  }
+  function newRound(){
+    board=new Array(9).fill(""); busy=false; render();
+    $("#ttMsg").innerHTML="你先下，三个连成一线就赢<br>当前连胜 "+streak+"，电脑聪明度 "+Math.round(Math.min(.95,.45+streak*.12)*100)+"%";
+  }
+  function settle(w){
+    if(w==="X"){
+      streak++; const pts=100+streak*25; score+=pts; fanfare();
+      $("#ttMsg").innerHTML="<b>你赢了！+"+pts+" 分</b>";
+    }else if(w==="O"){
+      streak=0; lives--; bad();
+      $("#ttMsg").innerHTML="<b>电脑赢了，少一颗心</b>";
+    }else{
+      score+=30; good();
+      $("#ttMsg").innerHTML="<b>平局 +30 分</b>";
+    }
+    render();
+    after(()=>{
+      if(lives<=0){
+        const rec=record("ttt",score,true,"最佳 "+score+" 分");
+        stage.innerHTML=resultHTML(score+"","#64d2ff",
+          score>=500?"棋圣附体":score>=300?"下得很稳":"电脑有点东西",
+          "得分 "+score+"<br>小窍门：先占中心，再抢角落",rec);
+        setPill(score+" 分"); bindResult(gameTtt);
+      }else newRound();
+    },1100);
+  }
+  function tap(i){
+    if(busy||board[i]) return;
+    board[i]="X"; buzz(10); render();
+    let w=winner(board);
+    if(w){ busy=true; settle(w); return; }
+    busy=true;
+    after(()=>{
+      board[cpuMove()]="O"; beep(520,.08); render();
+      w=winner(board);
+      if(w) settle(w); else busy=false;
+    },380);
+  }
+  newRound();
+}
+
+/* ============ 25. 五子棋 ============ */
+let gomokuLevel=1;
+function gameGomoku(){
+  const N=7;
+  let board=new Array(N*N).fill(0), moves=0, busy=false, done=false;
+  stage.innerHTML=
+    infoRow([["关卡","第 "+gomokuLevel+" 关","goLv"],["步数","0","goMoves"],["你","⚫ 先手","goYou"]])+
+    '<div class="board" id="goBoard" style="grid-template-columns:repeat('+N+',1fr);gap:3px;background:#8a6a42;padding:8px;border-radius:18px"></div>'+
+    '<p class="hint">横竖斜任意方向先连成 5 个就赢<br>关卡越高，电脑越会堵你</p>';
+  setPill("第 "+gomokuLevel+" 关");
+  function lineCount(b,i,who){
+    const x=i%N,y=Math.floor(i/N); let best=0;
+    [[1,0],[0,1],[1,1],[1,-1]].forEach(([dx,dy])=>{
+      let c=1,open=0;
+      [1,-1].forEach(s=>{
+        let nx=x+dx*s,ny=y+dy*s;
+        while(nx>=0&&ny>=0&&nx<N&&ny<N&&b[ny*N+nx]===who){ c++; nx+=dx*s; ny+=dy*s; }
+        if(nx>=0&&ny>=0&&nx<N&&ny<N&&b[ny*N+nx]===0) open++;
+      });
+      best=Math.max(best,c*10+open);
+    });
+    return best;
+  }
+  function hasFive(b,who){
+    return b.some((v,i)=>v===who&&lineCount(b,i,who)>=50);
+  }
+  function cpuMove(){
+    const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+    if(!empty.length) return;
+    if(Math.random()<Math.max(0,.35-gomokuLevel*.07)){
+      /* sloppy move near existing stones */
+      const near=empty.filter(i=>lineCount(board,i,1)+lineCount(board,i,2)>12);
+      board[pick(near.length?near:empty)]=2; return;
+    }
+    let best=-1,picks=[];
+    empty.forEach(i=>{
+      const atk=lineCount(board,i,2), def=lineCount(board,i,1);
+      const s=Math.max(atk*1.15,def)+(atk>=40?1000:0)+(def>=40?900:0);
+      if(s>best){best=s;picks=[i];} else if(s===best) picks.push(i);
+    });
+    board[pick(picks)]=2;
+  }
+  function render(){
+    $("#goBoard").innerHTML=board.map((v,i)=>
+      '<button class="cell" type="button" data-i="'+i+'" style="border-radius:50%;background:'+
+      (v===1?"#111":v===2?"#f5f5f7":"rgba(0,0,0,.18)")+';border:2px solid '+(v?"#555":"transparent")+'"></button>'
+    ).join("");
+    $("#goMoves").textContent=moves;
+    stage.querySelectorAll("#goBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  }
+  function finish(win,draw){
+    done=true;
+    const score=win?Math.max(200,900-moves*25)+gomokuLevel*100:draw?200:moves*15;
+    const rec=record("gomoku",score,true,"最佳 "+score+" 分");
+    if(win){ gomokuLevel++; fanfare(); } else bad();
+    after(()=>{
+      stage.innerHTML=resultHTML(win?"🏆":draw?"🤝":"💀","",
+        win?"五子连珠，你赢了！":draw?"棋盘下满，平局":"电脑先连成五子",
+        "用了 "+moves+" 步 · 得分 "+score+"<br>"+(win?"下一关电脑更会堵":"先做活三，再冲活四"),rec);
+      setPill(score+" 分"); bindResult(gameGomoku);
+    },700);
+  }
+  function tap(i){
+    if(busy||done||board[i]) return;
+    board[i]=1; moves++; buzz(10); render();
+    if(hasFive(board,1)){ finish(true); return; }
+    if(board.every(v=>v)){ finish(false,true); return; }
+    busy=true;
+    after(()=>{
+      cpuMove(); beep(460,.07); render(); busy=false;
+      if(hasFive(board,2)) finish(false);
+      else if(board.every(v=>v)) finish(false,true);
+    },350);
+  }
+  render();
+}
+
+/* ============ 26. 数字滑块 ============ */
+let slideLevel=1;
+function gameSlide(){
+  const N=slideLevel===1?3:4;
+  let tiles=Array.from({length:N*N},(_,i)=>(i+1)%(N*N));
+  let moves=0, t0=Date.now(), done=false;
+  /* shuffle with legal moves so it stays solvable */
+  let blank=N*N-1, last=-1;
+  for(let s=0;s<N*N*14;s++){
+    const opts=adj(blank).filter(i=>i!==last);
+    const pickI=pick(opts);
+    [tiles[blank],tiles[pickI]]=[tiles[pickI],tiles[blank]];
+    last=blank; blank=pickI;
+  }
+  function adj(i){
+    const x=i%N,y=Math.floor(i/N),out=[];
+    if(x>0)out.push(i-1); if(x<N-1)out.push(i+1);
+    if(y>0)out.push(i-N); if(y<N-1)out.push(i+N);
+    return out;
+  }
+  stage.innerHTML=
+    infoRow([["关卡","第 "+slideLevel+" 关","slLv"],["步数","0","slMoves"],["用时","0s","slTime"]])+
+    '<div class="board" id="slBoard" style="grid-template-columns:repeat('+N+',1fr)"></div>'+
+    '<p class="hint">点空格旁边的数字滑过去<br>把 1 到 '+(N*N-1)+' 按顺序排好</p>';
+  setPill("第 "+slideLevel+" 关");
+  const clock=every(()=>{
+    const el=$("#slTime"); if(el&&!done) el.textContent=Math.round((Date.now()-t0)/1000)+"s";
+  },500);
+  function render(){
+    $("#slBoard").innerHTML=tiles.map((v,i)=>{
+      const home=v===i+1;
+      return '<button class="cell" type="button" data-i="'+i+'" style="font-size:26px;background:'+
+        (v===0?"transparent":home?"#14532d":"var(--card2)")+'">'+(v||"")+'</button>';
+    }).join("");
+    $("#slMoves").textContent=moves;
+    stage.querySelectorAll("#slBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  }
+  function tap(i){
+    if(done||tiles[i]===0) return;
+    const b=tiles.indexOf(0);
+    if(!adj(b).includes(i)){ buzz(8); return; }
+    [tiles[b],tiles[i]]=[tiles[i],tiles[b]];
+    moves++; buzz(8); render();
+    if(tiles.every((v,j)=>v===(j+1)%(N*N))){
+      done=true; clearInterval(clock);
+      const secs=Math.round((Date.now()-t0)/1000);
+      const score=Math.max(150,N*N*120-moves*4-secs*2)+slideLevel*60;
+      const rec=record("slide",score,true,"最佳 "+score+" 分");
+      slideLevel++; fanfare();
+      after(()=>{
+        stage.innerHTML=resultHTML(score+"","#30d158","拼好了！",
+          moves+" 步 · "+secs+" 秒<br>下一关 "+(slideLevel===2?"4×4，更烧脑":"还是 4×4，挑战更少步数"),rec);
+        setPill(score+" 分"); bindResult(gameSlide);
+      },600);
+    }
+  }
+  render();
+}
+
+/* ============ 27. 对对碰 ============ */
+let matchLevel=1;
+function gameMatch(){
+  const pairs=Math.min(10,5+matchLevel);
+  const secs=40+matchLevel*5;
+  const icons=shuffle(["🍎","🍏","🐶","🐱","⭐","🌙","🎈","🎀","🍓","🍒","⚽","🏀"]).slice(0,pairs);
+  let deck=shuffle(icons.concat(icons));
+  let selected=-1, cleared=0, combo=0, score=0, playing=true;
+  let deadline=Date.now()+secs*1000;
+  stage.innerHTML=
+    infoRow([["分数","0","maScore"],["连击","0","maCombo"],["剩余",secs+"s","maLeft"]])+
+    '<div class="timerbar"><i id="maBar" style="width:100%"></i></div>'+
+    '<div class="board" id="maBoard" style="grid-template-columns:repeat(4,1fr)"></div>'+
+    '<p class="hint">点两张一样的图案消除，全部清完过关<br>点错扣 2 秒，连击加分</p>';
+  setPill("0 分");
+  every(()=>{
+    if(!playing) return;
+    const left=Math.max(0,deadline-Date.now())/1000;
+    const el=$("#maLeft"); if(!el) return;
+    el.textContent=Math.ceil(left)+"s";
+    const bar=$("#maBar"); bar.style.width=Math.min(100,left/secs*100)+"%";
+    bar.className=left<10?"low":"";
+    if(left<=0) end(false);
+  },100);
+  function render(){
+    $("#maBoard").innerHTML=deck.map((icon,i)=>
+      '<button class="cell" type="button" data-i="'+i+'" style="font-size:27px;visibility:'+(icon?"visible":"hidden")+
+      ';background:'+(i===selected?"#0a84ff":"var(--card2)")+'">'+(icon||"")+'</button>'
+    ).join("");
+    $("#maScore").textContent=score;
+    $("#maCombo").textContent=combo;
+    setPill(score+" 分");
+    stage.querySelectorAll("#maBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  }
+  function tap(i){
+    if(!playing||!deck[i]||i===selected) return;
+    if(selected<0){ selected=i; buzz(8); render(); return; }
+    if(deck[selected]===deck[i]){
+      deck[selected]=""; deck[i]=""; selected=-1;
+      cleared++; combo++;
+      score+=30+combo*10; good();
+      if(cleared===pairs){ render(); end(true); return; }
+    }else{
+      selected=-1; combo=0; deadline-=2000; bad();
+    }
+    render();
+  }
+  function end(win){
+    if(!playing) return;
+    playing=false; clearTimers();
+    if(win){ score+=Math.round(Math.max(0,deadline-Date.now())/1000)*10; matchLevel++; fanfare(); }
+    else bad();
+    const rec=record("match",score,true,"最佳 "+score+" 分");
+    stage.innerHTML=resultHTML(score+"","#ff375f",
+      win?"全部消除，过关！":"时间到",
+      "消了 "+cleared+" / "+pairs+" 对 · 得分 "+score+"<br>"+(win?"下一关 "+Math.min(10,5+matchLevel)+" 对，图案更像":"先扫一遍记住位置再下手"),rec);
+    setPill(score+" 分"); bindResult(gameMatch);
+  }
+  render();
+}
+
+/* ============ 28. 点消方块 ============ */
+let popLevel=1;
+function gamePop(){
+  const cols=5, rows=6;
+  const palette=["#ff453a","#ffd60a","#30d158","#0a84ff"];
+  let grid=Array.from({length:cols*rows},()=>randi(0,3));
+  let moves=16, score=0, target=700+popLevel*250, done=false;
+  stage.innerHTML=
+    infoRow([["分数","0","ppScore"],["目标",target,"ppTarget"],["步数",moves,"ppMoves"]])+
+    '<div class="board withctl" id="ppBoard" style="grid-template-columns:repeat('+cols+',1fr);width:min(100%,340px)"></div>'+
+    '<p class="hint">点 3 个以上连在一起的同色方块消除<br>'+moves+' 步内达到 '+target+' 分过关，连得越多分越高</p>';
+  setPill("0 分");
+  function group(i){
+    const color=grid[i], seen=new Set([i]), stack=[i];
+    while(stack.length){
+      const cur=stack.pop(), x=cur%cols, y=Math.floor(cur/cols);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+        const nx=x+dx, ny=y+dy, ni=ny*cols+nx;
+        if(nx>=0&&ny>=0&&nx<cols&&ny<rows&&!seen.has(ni)&&grid[ni]===color){
+          seen.add(ni); stack.push(ni);
+        }
+      });
+    }
+    return seen;
+  }
+  function hasMove(){ return grid.some((_,i)=>group(i).size>=3); }
+  function render(){
+    $("#ppBoard").innerHTML=grid.map((c,i)=>
+      '<button class="cell" type="button" data-i="'+i+'" style="background:'+palette[c]+';border-radius:11px"></button>'
+    ).join("");
+    $("#ppScore").textContent=score;
+    $("#ppMoves").textContent=moves;
+    setPill(score+" / "+target);
+    stage.querySelectorAll("#ppBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+  }
+  function tap(i){
+    if(done) return;
+    const g=group(i);
+    if(g.size<3){ buzz(10); beep(200,.08,"square"); return; }
+    moves--;
+    score+=g.size*g.size*5;
+    good(); buzz(20);
+    g.forEach(x=>grid[x]=-1);
+    for(let x=0;x<cols;x++){
+      const col=[];
+      for(let y=rows-1;y>=0;y--) if(grid[y*cols+x]>=0) col.push(grid[y*cols+x]);
+      for(let y=rows-1;y>=0;y--) grid[y*cols+x]=col.length?col.shift():randi(0,3);
+    }
+    if(!hasMove()) grid=grid.map(()=>randi(0,3));
+    render();
+    if(score>=target||moves<=0){
+      done=true;
+      const win=score>=target;
+      const rec=record("popgroup",score,true,"最佳 "+score+" 分");
+      if(win){ popLevel++; fanfare(); } else bad();
+      after(()=>{
+        stage.innerHTML=resultHTML(score+"","#ffd60a",
+          win?"达标过关！":"差 "+(target-score)+" 分",
+          "得分 "+score+" / 目标 "+target+"<br>"+(win?"下一关目标 "+(700+popLevel*250)+" 分":"专挑大块同色点，分涨得快"),rec);
+        setPill(score+" 分"); bindResult(gamePop);
+      },600);
+    }
+  }
+  render();
+}
+
+/* ============ 29. 迷宫闯关 ============ */
+let mazeLevel=1;
+function gameMaze(){
+  const N=Math.min(13,7+mazeLevel*2);
+  const wall=new Array(N*N).fill(1);
+  /* carve with DFS on odd coordinates */
+  const stack=[[1,1]]; wall[N+1]=0;
+  while(stack.length){
+    const [x,y]=stack[stack.length-1];
+    const opts=[[2,0],[-2,0],[0,2],[0,-2]].filter(([dx,dy])=>{
+      const nx=x+dx,ny=y+dy;
+      return nx>0&&ny>0&&nx<N-1&&ny<N-1&&wall[ny*N+nx]===1;
+    });
+    if(!opts.length){ stack.pop(); continue; }
+    const [dx,dy]=pick(opts);
+    wall[(y+dy/2)*N+(x+dx/2)]=0;
+    wall[(y+dy)*N+(x+dx)]=0;
+    stack.push([x+dx,y+dy]);
+  }
+  let px=1,py=1,steps=0,done=false;
+  const gx=N-2,gy=N-2;
+  const par=N*4;
+  stage.innerHTML=
+    infoRow([["关卡","第 "+mazeLevel+" 关","mzLv"],["步数","0","mzSteps"],["参考步数",par,"mzPar"]])+
+    '<div class="board withctl" id="mzBoard" style="grid-template-columns:repeat('+N+',1fr);gap:1px"></div>'+
+    '<div class="ctlrow"><button type="button" data-d="left">◀</button><button type="button" data-d="up">▲</button>'+
+    '<button type="button" data-d="down">▼</button><button type="button" data-d="right">▶</button></div>'+
+    '<p class="hint">走到 🏁 旗子那里，步数越少分越高</p>';
+  setPill("第 "+mazeLevel+" 关");
+  function render(){
+    $("#mzBoard").innerHTML=wall.map((w,i)=>{
+      const x=i%N,y=Math.floor(i/N);
+      let label="",style="border-radius:3px;background:"+(w?"#2c2c2e":"#101012");
+      if(x===px&&y===py){ label="🧑"; style+=";font-size:"+(N>11?11:15)+"px"; }
+      else if(x===gx&&y===gy){ label="🏁"; style+=";font-size:"+(N>11?11:15)+"px"; }
+      return '<div class="cell" style="'+style+'">'+label+'</div>';
+    }).join("");
+    $("#mzSteps").textContent=steps;
+  }
+  function move(dir){
+    if(done) return;
+    const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[dir];
+    const nx=px+d[0],ny=py+d[1];
+    if(nx<0||ny<0||nx>=N||ny>=N||wall[ny*N+nx]){ buzz(12); beep(180,.07,"square"); return; }
+    px=nx; py=ny; steps++; buzz(5); render();
+    if(px===gx&&py===gy){
+      done=true;
+      const score=Math.max(150,1000-steps*8)+mazeLevel*80;
+      const rec=record("maze",score,true,"最佳 "+score+" 分");
+      mazeLevel++; fanfare();
+      after(()=>{
+        stage.innerHTML=resultHTML(score+"","#30d158","走出迷宫！",
+          steps+" 步到达终点 · 得分 "+score+"<br>下一关迷宫更大",rec);
+        setPill(score+" 分"); bindResult(gameMaze);
+      },550);
+    }
+  }
+  stage.querySelectorAll(".ctlrow button").forEach(b=>b.onclick=()=>move(b.dataset.d));
+  document.onkeydown=e=>{
+    const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+    if(map[e.key]){ e.preventDefault(); move(map[e.key]); }
+  };
+  render();
+}
+
+/* ============ 30. 推箱子 ============ */
+let sokoLevel=1;
+function gameSokoban(){
+  const maps=[
+    ["#####","#@  #","# $*#","#   #","#####"],
+    ["#######","#     #","# @$ *#","#     #","#######"],
+    ["#######","#*   *#","# $ $ #","#  @  #","#     #","#######"],
+    ["########","#      #","# $  * #","#  ##  #","# $  * #","#  @   #","########"]
+  ];
+  const map=maps[Math.min(sokoLevel-1,maps.length-1)];
+  const rows=map.length, cols=map[0].length;
+  let walls=new Set(), goals=new Set(), boxes=new Set(), px=0, py=0;
+  map.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    const i=y*cols+x;
+    if(ch==="#") walls.add(i);
+    if(ch==="*"||ch==="+") goals.add(i);
+    if(ch==="$") boxes.add(i);
+    if(ch==="@"||ch==="+"){ px=x; py=y; }
+  }));
+  let moves=0, history=[], done=false;
+  stage.innerHTML=
+    infoRow([["关卡","第 "+sokoLevel+" 关","skLv"],["步数","0","skMoves"],["箱子",boxes.size+" 个","skBox"]])+
+    '<div class="board withctl" id="skBoard" style="grid-template-columns:repeat('+cols+',1fr);gap:2px"></div>'+
+    '<div class="ctlrow"><button type="button" data-d="left">◀</button><button type="button" data-d="up">▲</button>'+
+    '<button type="button" data-d="down">▼</button><button type="button" data-d="right">▶</button></div>'+
+    '<div class="ctlrow"><button type="button" id="skUndo" class="small">↩ 撤销</button>'+
+    '<button type="button" id="skReset" class="small">重开本关</button></div>'+
+    '<p class="hint">把 📦 推到 🎯 上，箱子只能推不能拉<br>别把箱子推到墙角</p>';
+  setPill("第 "+sokoLevel+" 关");
+  function render(){
+    let html="";
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      const i=y*cols+x;
+      let label="",style="border-radius:6px;font-size:20px;background:";
+      if(walls.has(i)) style+="#48484a";
+      else if(x===px&&y===py){ label="🧑"; style+=goals.has(i)?"#14532d":"#1c1c1e"; }
+      else if(boxes.has(i)){ label="📦"; style+=goals.has(i)?"#14532d":"#1c1c1e"; }
+      else if(goals.has(i)){ label="🎯"; style+="#1c1c1e"; }
+      else style+="#101012";
+      html+='<div class="cell" style="'+style+'">'+label+'</div>';
+    }
+    $("#skBoard").innerHTML=html;
+    $("#skMoves").textContent=moves;
+  }
+  function snapshot(){ history.push({px,py,boxes:new Set(boxes),moves}); }
+  function move(dir){
+    if(done) return;
+    const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[dir];
+    const nx=px+d[0], ny=py+d[1], ni=ny*cols+nx;
+    if(walls.has(ni)){ buzz(12); return; }
+    if(boxes.has(ni)){
+      const bx=nx+d[0], by=ny+d[1], bi=by*cols+bx;
+      if(walls.has(bi)||boxes.has(bi)){ buzz(12); beep(180,.07,"square"); return; }
+      snapshot();
+      boxes.delete(ni); boxes.add(bi);
+      if(goals.has(bi)) good(); else buzz(14);
+    }else snapshot();
+    px=nx; py=ny; moves++; render();
+    if([...boxes].every(b=>goals.has(b))){
+      done=true;
+      const score=Math.max(200,1200-moves*15)+sokoLevel*100;
+      const rec=record("sokoban",score,true,"最佳 "+score+" 分");
+      sokoLevel++; fanfare();
+      after(()=>{
+        stage.innerHTML=resultHTML(score+"","#ff9f0a","箱子全到位！",
+          moves+" 步完成 · 得分 "+score+"<br>"+(sokoLevel>maps.length?"最后一关了，挑战更少步数":"下一关更绕"),rec);
+        setPill(score+" 分"); bindResult(gameSokoban);
+      },600);
+    }
+  }
+  stage.querySelectorAll(".ctlrow button[data-d]").forEach(b=>b.onclick=()=>move(b.dataset.d));
+  $("#skUndo").onclick=()=>{
+    const h=history.pop(); if(!h||done) return;
+    px=h.px; py=h.py; boxes=h.boxes; moves=h.moves; buzz(8); render();
+  };
+  $("#skReset").onclick=()=>{ clearTimers(); gameSokoban(); };
+  document.onkeydown=e=>{
+    const map2={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+    if(map2[e.key]){ e.preventDefault(); move(map2[e.key]); }
+  };
+  render();
+}
+
+/* ============ canvas helper ============ */
+function canvasStage(info,controls,hint){
+  stage.innerHTML=infoRow(info)+
+    '<canvas class="canvasbox'+(controls?" withctl":"")+'" id="cv" width="360" height="360"></canvas>'+
+    (controls?'<div class="ctlrow">'+controls+'</div>':"")+
+    (hint?'<p class="hint">'+hint+'</p>':"");
+  const cv=$("#cv");
+  return {cv,ctx:cv.getContext("2d")};
+}
+function canvasPos(cv,e){
+  const r=cv.getBoundingClientRect();
+  const t=e.touches?e.touches[0]:(e.changedTouches?e.changedTouches[0]:e);
+  return {x:(t.clientX-r.left)/r.width*360,y:(t.clientY-r.top)/r.height*360};
+}
+
+/* ============ 31. 接水果 ============ */
+function gameCatch(){
+  const {cv,ctx}=canvasStage(
+    [["分数","0","caScore"],["生命","♥♥♥","caLives"],["速度","Lv1","caSpeed"]],
+    '<button type="button" id="caLeft">◀</button><button type="button" id="caRight">▶</button>',
+    "移动篮子接水果，金苹果 +30<br>炸弹别接，漏掉水果扣一颗心");
+  let basket=180, items=[], score=0, lives=3, speed=1, spawnMs=0, playing=true;
+  setPill("0 分 ♥♥♥");
+  function sync(){
+    $("#caScore").textContent=score;
+    $("#caLives").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives));
+    $("#caSpeed").textContent="Lv"+speed;
+    setPill(score+" 分 "+"♥".repeat(Math.max(0,lives)));
+  }
+  function end(){
+    playing=false; clearTimers(); bad();
+    const rec=record("catch",score,true,"最佳 "+score+" 分");
+    stage.innerHTML=resultHTML(score+"","#30d158",
+      score>=400?"接水果大师":score>=220?"手很稳":"篮子有点跟不上",
+      "得分 "+score+" · 速度 Lv"+speed+"<br>站在中间等，少跑远路",rec);
+    setPill(score+" 分"); bindResult(gameCatch);
+  }
+  every(()=>{
+    if(!playing) return;
+    spawnMs-=33;
+    if(spawnMs<=0){
+      spawnMs=Math.max(420,900-speed*70);
+      const r=Math.random();
+      items.push({x:rand(28,332),y:-24,vy:rand(2.4,3.4)+speed*.45,
+        e:r<.14?"💣":r<.26?"🌟":pick(["🍎","🍌","🍇","🍓","🍑","🍊"]),
+        bomb:r<.14,gold:r>=.14&&r<.26});
+    }
+    ctx.fillStyle="#0d2136"; ctx.fillRect(0,0,360,360);
+    ctx.fillStyle="#123a1e"; ctx.fillRect(0,326,360,34);
+    items=items.filter(it=>{
+      it.y+=it.vy;
+      ctx.font="34px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(it.e,it.x,it.y);
+      if(it.y>318&&it.y<348&&Math.abs(it.x-basket)<46){
+        if(it.bomb){ lives--; bad(); buzz([50,40,50]); }
+        else{ score+=it.gold?30:10; good();
+          if(score>0&&score%150===0) speed=Math.min(8,speed+1); }
+        sync();
+        if(lives<=0) end();
+        return false;
+      }
+      if(it.y>366){
+        if(!it.bomb){ lives--; bad(); sync(); if(lives<=0) end(); }
+        return false;
+      }
+      return true;
+    });
+    ctx.font="46px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("🧺",basket,344);
+  },33);
+  $("#caLeft").onclick=()=>{ basket=Math.max(34,basket-44); buzz(5); };
+  $("#caRight").onclick=()=>{ basket=Math.min(326,basket+44); buzz(5); };
+  cv.addEventListener("pointermove",e=>{ basket=Math.max(34,Math.min(326,canvasPos(cv,e).x)); });
+  cv.addEventListener("pointerdown",e=>{ basket=Math.max(34,Math.min(326,canvasPos(cv,e).x)); buzz(5); });
+  sync();
+}
+
+/* ============ 32. 躲障碍 ============ */
+function gameDodge(){
+  const {cv,ctx}=canvasStage(
+    [["分数","0","doScore"],["生命","♥♥♥","doLives"],["速度","Lv1","doSpeed"]],
+    '<button type="button" id="doLeft">◀ 左移</button><button type="button" id="doRight">右移 ▶</button>',
+    "左右换道躲开 🚧，吃 ⭐ 加分<br>速度越来越快，撞 3 次结束");
+  let lane=1, obs=[], score=0, lives=3, speed=1, spawnMs=0, invuln=0, playing=true, dist=0;
+  setPill("0 分 ♥♥♥");
+  function sync(){
+    $("#doScore").textContent=score;
+    $("#doLives").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives));
+    $("#doSpeed").textContent="Lv"+speed;
+    setPill(score+" 分 "+"♥".repeat(Math.max(0,lives)));
+  }
+  function end(){
+    playing=false; clearTimers(); bad();
+    const rec=record("dodge",score,true,"最佳 "+score+" 分");
+    stage.innerHTML=resultHTML(score+"","#ff9f0a",
+      score>=500?"闪避大师":score>=280?"走位不错":"障碍太密了",
+      "得分 "+score+" · 跑了 "+Math.round(dist)+" 米<br>提前换道，别等障碍到脸前",rec);
+    setPill(score+" 分"); bindResult(gameDodge);
+  }
+  every(()=>{
+    if(!playing) return;
+    dist+=.12+speed*.03;
+    score=Math.floor(dist)*2+obs.filter(o=>o.counted&&o.star).length*0; /* base from distance */
+    spawnMs-=33;
+    if(spawnMs<=0){
+      spawnMs=Math.max(430,950-speed*75);
+      const star=Math.random()<.22;
+      obs.push({lane:randi(0,2),y:-30,star,hit:false});
+      if(speed>=3&&Math.random()<.3)
+        obs.push({lane:randi(0,2),y:-110,star:false,hit:false});
+    }
+    if(Math.floor(dist)%60===0&&dist>1) speed=Math.min(8,1+Math.floor(dist/60));
+    if(invuln>0) invuln-=33;
+    ctx.fillStyle="#141416"; ctx.fillRect(0,0,360,360);
+    ctx.strokeStyle="rgba(255,255,255,.22)"; ctx.setLineDash([16,14]); ctx.lineWidth=4;
+    [120,240].forEach(x=>{ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,360); ctx.stroke(); });
+    ctx.setLineDash([]);
+    const vy=3.2+speed*.75;
+    obs=obs.filter(o=>{
+      o.y+=vy;
+      ctx.font="40px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(o.star?"⭐":"🚧",o.lane*120+60,o.y);
+      if(!o.hit&&o.y>292&&o.y<340&&o.lane===lane){
+        o.hit=true;
+        if(o.star){ score+=50; dist+=25; good(); }
+        else if(invuln<=0){
+          lives--; invuln=900; bad(); buzz([60,40,60]);
+          if(lives<=0){ sync(); end(); }
+        }
+        sync();
+        return false;
+      }
+      return o.y<400;
+    });
+    if(invuln<=0||Math.floor(Date.now()/110)%2===0){
+      ctx.font="48px sans-serif"; ctx.textAlign="center";
+      ctx.fillText("🏃",lane*120+60,332);
+    }
+    $("#doScore").textContent=score;
+    setPill(score+" 分 "+"♥".repeat(Math.max(0,lives)));
+  },33);
+  function move(d){ lane=Math.max(0,Math.min(2,lane+d)); buzz(6); }
+  $("#doLeft").onclick=()=>move(-1);
+  $("#doRight").onclick=()=>move(1);
+  cv.addEventListener("pointerdown",e=>move(canvasPos(cv,e).x<180?-1:1));
+  document.onkeydown=e=>{
+    if(e.key==="ArrowLeft") move(-1);
+    if(e.key==="ArrowRight") move(1);
+  };
+  sync();
+}
+
+/* ============ 33. 打砖块 ============ */
+let breakoutLevel=1;
+function gameBreakout(){
+  const {cv,ctx}=canvasStage(
+    [["分数","0","brScore"],["关卡","第 "+breakoutLevel+" 关","brLv"],["生命","♥♥♥","brLives"]],
+    '<button type="button" id="brLeft">◀</button><button type="button" id="brRight">▶</button>',
+    "挡板接球打砖块，全部打碎过关<br>也可以在画面上拖动挡板");
+  const rows=Math.min(5,2+breakoutLevel), cols=6;
+  const bw=54,bh=24,gap=4,ox=14,oy=36;
+  let bricks=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+    bricks.push({x:ox+c*(bw+gap),y:oy+r*(bh+gap),alive:true,row:r});
+  const rowColors=["#ff453a","#ff9f0a","#ffd60a","#30d158","#0a84ff"];
+  let paddle=180, ball={x:180,y:300,vx:2.6,vy:-3.6}, score=0, lives=3, playing=true, waiting=0;
+  setPill("0 分 ♥♥♥");
+  function sync(){
+    $("#brScore").textContent=score;
+    $("#brLives").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives));
+    setPill(score+" 分 "+"♥".repeat(Math.max(0,lives)));
+  }
+  function end(win){
+    playing=false; clearTimers();
+    const rec=record("breakout",score,true,"最佳 "+score+" 分");
+    if(win){ breakoutLevel++; fanfare(); } else bad();
+    stage.innerHTML=resultHTML(score+"","#ff453a",
+      win?"砖块全碎，过关！":"球掉下去了",
+      "得分 "+score+" · 第 "+(win?breakoutLevel-1:breakoutLevel)+" 关<br>"+(win?"下一关砖块更多，球更快":"用挡板边缘接球能改变角度"),rec);
+    setPill(score+" 分"); bindResult(gameBreakout);
+  }
+  every(()=>{
+    if(!playing) return;
+    if(waiting>0){ waiting-=16; }
+    else{
+      ball.x+=ball.vx; ball.y+=ball.vy;
+      if(ball.x<10||ball.x>350) ball.vx*=-1;
+      if(ball.y<10) ball.vy=Math.abs(ball.vy);
+      if(ball.y>322&&ball.y<342&&Math.abs(ball.x-paddle)<52&&ball.vy>0){
+        ball.vy=-Math.abs(ball.vy)*1.015;
+        ball.vx=(ball.x-paddle)/52*4.2;
+        buzz(8);
+      }
+      if(ball.y>372){
+        lives--; bad(); sync();
+        if(lives<=0){ end(false); return; }
+        ball={x:paddle,y:300,vx:rand(-2.5,2.5),vy:-3.6}; waiting=700;
+      }
+      for(const b of bricks){
+        if(!b.alive) continue;
+        if(ball.x>b.x-8&&ball.x<b.x+bw+8&&ball.y>b.y-8&&ball.y<b.y+bh+8){
+          b.alive=false; score+=20+b.row*5; ball.vy*=-1; good(); sync();
+          if(bricks.every(x=>!x.alive)){ end(true); return; }
+          break;
+        }
+      }
+    }
+    ctx.fillStyle="#101012"; ctx.fillRect(0,0,360,360);
+    bricks.forEach(b=>{
+      if(!b.alive) return;
+      ctx.fillStyle=rowColors[b.row%rowColors.length];
+      ctx.beginPath(); ctx.roundRect(b.x,b.y,bw,bh,6); ctx.fill();
+    });
+    ctx.fillStyle="#fff";
+    ctx.beginPath(); ctx.roundRect(paddle-52,330,104,14,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ball.x,ball.y,9,0,7); ctx.fill();
+  },16);
+  $("#brLeft").onclick=()=>{ paddle=Math.max(52,paddle-46); buzz(5); };
+  $("#brRight").onclick=()=>{ paddle=Math.min(308,paddle+46); buzz(5); };
+  cv.addEventListener("pointermove",e=>{ paddle=Math.max(52,Math.min(308,canvasPos(cv,e).x)); });
+  cv.addEventListener("pointerdown",e=>{ paddle=Math.max(52,Math.min(308,canvasPos(cv,e).x)); });
+  sync();
+}
+
+/* ============ 34. 切水果 ============ */
+function gameFruitCut(){
+  const secs=30;
+  const {cv,ctx}=canvasStage(
+    [["分数","0","fcScore"],["连切","0","fcCombo"],["剩余",secs+"s","fcLeft"]],
+    null,"点飞起来的水果切开它，炸弹别点<br>连切不断有加成");
+  let fruits=[], score=0, combo=0, spawnMs=0, playing=true;
+  let deadline=Date.now()+secs*1000;
+  setPill("0 分");
+  function sync(){
+    $("#fcScore").textContent=score;
+    $("#fcCombo").textContent=combo;
+    setPill(score+" 分");
+  }
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers();
+    const rec=record("fruitcut",score,true,"最佳 "+score+" 分");
+    if(score>=300) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#ff375f",
+      score>=420?"水果忍者":score>=260?"刀法不错":"水果溜走了不少",
+      secs+" 秒得分 "+score+"<br>等水果飞到最高点再切最稳",rec);
+    setPill(score+" 分"); bindResult(gameFruitCut);
+  }
+  every(()=>{
+    if(!playing) return;
+    const left=Math.max(0,deadline-Date.now())/1000;
+    $("#fcLeft").textContent=Math.ceil(left)+"s";
+    if(left<=0){ end(); return; }
+    spawnMs-=33;
+    if(spawnMs<=0){
+      spawnMs=rand(380,760);
+      const bomb=Math.random()<.16;
+      fruits.push({x:rand(50,310),y:380,vx:rand(-1.6,1.6),vy:rand(-11.5,-9),
+        e:bomb?"💣":pick(["🍉","🍎","🍊","🍋","🥝","🍓"]),bomb,cut:false});
+    }
+    ctx.fillStyle="#1a0f14"; ctx.fillRect(0,0,360,360);
+    fruits=fruits.filter(f=>{
+      f.x+=f.vx; f.y+=f.vy; f.vy+=.32;
+      ctx.font="42px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(f.cut?"💥":f.e,f.x,f.y);
+      if(!f.cut&&f.y>400&&f.vy>0){ if(!f.bomb){ combo=0; sync(); } return false; }
+      return f.y<430;
+    });
+  },33);
+  cv.addEventListener("pointerdown",e=>{
+    if(!playing) return;
+    const p=canvasPos(cv,e);
+    let hitAny=false;
+    fruits.forEach(f=>{
+      if(f.cut) return;
+      if(Math.hypot(f.x-p.x,f.y-p.y)<46){
+        f.cut=true; hitAny=true;
+        if(f.bomb){ score=Math.max(0,score-40); combo=0; deadline-=3000; bad(); buzz([60,40,60]); }
+        else{ combo++; score+=10+Math.min(20,combo*2); good(); }
+      }
+    });
+    if(!hitAny) buzz(5);
+    sync();
+  });
+  sync();
+}
+
+/* ============ 35. 乒乓对打 ============ */
+function gamePong(){
+  const {cv,ctx}=canvasStage(
+    [["你","0","poYou"],["电脑","0","poCpu"],["回合","1","poRound"]],
+    '<button type="button" id="poLeft">◀</button><button type="button" id="poRight">▶</button>',
+    "先得 5 分赢，挡板边缘回球角度更刁<br>也可以拖动画面移动挡板");
+  let paddle=180, cpu=180, ball={x:180,y:180,vx:2.4,vy:3.4};
+  let you=0, cpuScore=0, rally=0, playing=true, waiting=600;
+  setPill("0 : 0");
+  function sync(){
+    $("#poYou").textContent=you;
+    $("#poCpu").textContent=cpuScore;
+    $("#poRound").textContent=you+cpuScore+1;
+    setPill(you+" : "+cpuScore);
+  }
+  function serve(towardYou){
+    ball={x:180,y:180,vx:rand(-2.4,2.4),vy:towardYou?3.4:-3.4};
+    rally=0; waiting=650;
+  }
+  function end(){
+    playing=false; clearTimers();
+    const win=you>cpuScore;
+    const score=you*100+(win?300:0);
+    const rec=record("pong",score,true,"最佳 "+score+" 分");
+    if(win) fanfare(); else bad();
+    stage.innerHTML=resultHTML(you+" : "+cpuScore,"#64d2ff",
+      win?"你赢了！":"电脑赢了",
+      "比分 "+you+" : "+cpuScore+" · 得分 "+score+"<br>把球打到电脑挡板的反方向",rec);
+    setPill(you+" : "+cpuScore); bindResult(gamePong);
+  }
+  every(()=>{
+    if(!playing) return;
+    if(waiting>0) waiting-=16;
+    else{
+      ball.x+=ball.vx; ball.y+=ball.vy;
+      if(ball.x<10||ball.x>350) ball.vx*=-1;
+      const cpuSpeed=Math.min(4.6,2.6+rally*.12);
+      cpu+=Math.max(-cpuSpeed,Math.min(cpuSpeed,ball.x-cpu));
+      cpu=Math.max(48,Math.min(312,cpu));
+      if(ball.y<44&&ball.y>24&&Math.abs(ball.x-cpu)<50&&ball.vy<0){
+        ball.vy=Math.abs(ball.vy)*1.03;
+        ball.vx=(ball.x-cpu)/50*4.4+rand(-.5,.5);
+        rally++; beep(520,.05);
+      }
+      if(ball.y>316&&ball.y<336&&Math.abs(ball.x-paddle)<54&&ball.vy>0){
+        ball.vy=-Math.abs(ball.vy)*1.03;
+        ball.vx=(ball.x-paddle)/54*4.6;
+        rally++; good();
+      }
+      if(ball.y>376||ball.y<-16){
+        if(ball.y>376){ cpuScore++; bad(); } else { you++; fanfare(); }
+        sync();
+        if(you>=5||cpuScore>=5){ end(); return; }
+        serve(ball.y>376);
+      }
+    }
+    ctx.fillStyle="#0a2a1a"; ctx.fillRect(0,0,360,360);
+    ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.setLineDash([10,10]); ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,180); ctx.lineTo(360,180); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ff375f";
+    ctx.beginPath(); ctx.roundRect(cpu-48,26,96,13,6); ctx.fill();
+    ctx.fillStyle="#fff";
+    ctx.beginPath(); ctx.roundRect(paddle-54,324,108,13,6); ctx.fill();
+    ctx.beginPath(); ctx.arc(ball.x,ball.y,9,0,7); ctx.fill();
+  },16);
+  $("#poLeft").onclick=()=>{ paddle=Math.max(54,paddle-48); buzz(5); };
+  $("#poRight").onclick=()=>{ paddle=Math.min(306,paddle+48); buzz(5); };
+  cv.addEventListener("pointermove",e=>{ paddle=Math.max(54,Math.min(306,canvasPos(cv,e).x)); });
+  cv.addEventListener("pointerdown",e=>{ paddle=Math.max(54,Math.min(306,canvasPos(cv,e).x)); });
+  sync();
+}
+
+/* ============ 36. 戳气球 ============ */
+function gameBalloons(){
+  const secs=30;
+  const {cv,ctx}=canvasStage(
+    [["分数","0","baScore"],["戳破","0","baPop"],["剩余",secs+"s","baLeft"]],
+    null,"点气球戳破它，金气球 +30<br>黑气球是炸弹，点错扣 3 秒");
+  let balloons=[], score=0, popped=0, spawnMs=0, playing=true;
+  let deadline=Date.now()+secs*1000;
+  const colors=["#ff453a","#ffd60a","#30d158","#0a84ff","#bf5af2","#ff9f0a"];
+  setPill("0 分");
+  function sync(){
+    $("#baScore").textContent=score;
+    $("#baPop").textContent=popped;
+    setPill(score+" 分");
+  }
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers();
+    const rec=record("balloons",score,true,"最佳 "+score+" 分");
+    if(score>=320) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#bf5af2",
+      score>=420?"气球克星":score>=260?"戳得很准":"气球飞走不少",
+      secs+" 秒戳破 "+popped+" 个 · 得分 "+score+"<br>先戳飞得快的金气球",rec);
+    setPill(score+" 分"); bindResult(gameBalloons);
+  }
+  every(()=>{
+    if(!playing) return;
+    const left=Math.max(0,deadline-Date.now())/1000;
+    $("#baLeft").textContent=Math.ceil(left)+"s";
+    if(left<=0){ end(); return; }
+    spawnMs-=33;
+    if(spawnMs<=0){
+      spawnMs=rand(340,640);
+      const r=Math.random();
+      balloons.push({x:rand(36,324),y:392,vy:rand(1.7,2.8)+(secs-left)*.035,
+        sway:rand(0,6.28),bomb:r<.15,gold:r>=.15&&r<.27,
+        c:r<.15?"#2c2c2e":r<.27?"#ffd60a":pick(colors),pop:false});
+    }
+    ctx.fillStyle="#0d2136"; ctx.fillRect(0,0,360,360);
+    balloons=balloons.filter(b=>{
+      b.y-=b.vy; b.sway+=.05;
+      const x=b.x+Math.sin(b.sway)*9;
+      b.drawX=x;
+      ctx.fillStyle=b.c;
+      ctx.beginPath(); ctx.ellipse(x,b.y,25,31,0,0,7); ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(x,b.y+31);
+      ctx.quadraticCurveTo(x+6,b.y+46,x,b.y+60); ctx.stroke();
+      if(b.bomb){ ctx.font="24px sans-serif"; ctx.textAlign="center"; ctx.fillText("💣",x,b.y+8); }
+      if(b.gold){ ctx.font="22px sans-serif"; ctx.textAlign="center"; ctx.fillText("⭐",x,b.y+8); }
+      return b.y>-70&&!b.pop;
+    });
+  },33);
+  cv.addEventListener("pointerdown",e=>{
+    if(!playing) return;
+    const p=canvasPos(cv,e);
+    let bestB=null,bestD=1e9;
+    balloons.forEach(b=>{
+      const d=Math.hypot((b.drawX||b.x)-p.x,b.y-p.y);
+      if(d<bestD){ bestD=d; bestB=b; }
+    });
+    if(bestB&&bestD<44){
+      bestB.pop=true;
+      if(bestB.bomb){ score=Math.max(0,score-30); deadline-=3000; bad(); buzz([60,40,60]); }
+      else{ popped++; score+=bestB.gold?30:10; beep(bestB.gold?1320:990,.09); buzz(14); }
+      sync();
+    }else buzz(5);
+  });
+  sync();
+}
+
+/* ============ 37. 节奏大师 ============ */
+function gameRhythm(){
+  const total=12;
+  let beat=0, score=0, combo=0, scale=1.5, dur=1400, t0=0, active=false, done=false;
+  stage.innerHTML=
+    infoRow([["分数","0","rhScore"],["连击","0","rhCombo"],["拍子","0 / "+total,"rhBeat"]])+
+    '<button class="ringstage" id="rhStage" type="button" style="background:none;padding:0;display:block">'+
+    '<span class="ring" style="width:62%;height:62%;border-color:var(--green);border-width:5px"></span>'+
+    '<span class="beatring" id="rhRing"></span>'+
+    '<span class="core" id="rhCore">♪</span></button>'+
+    '<p class="hint" id="rhMsg">蓝圈缩到和绿圈重合时点屏幕<br>越准分越高，速度越来越快</p>';
+  setPill("0 分");
+  const ring=$("#rhRing");
+  function sync(){
+    $("#rhScore").textContent=score;
+    $("#rhCombo").textContent=combo;
+    $("#rhBeat").textContent=Math.min(beat,total)+" / "+total;
+    setPill(score+" 分");
+  }
+  function nextBeat(){
+    if(beat>=total){ finish(); return; }
+    beat++; active=true;
+    dur=Math.max(720,1420-beat*62);
+    t0=Date.now(); scale=1.5;
+    beep(660,.07);
+    sync();
+  }
+  every(()=>{
+    if(!active||done) return;
+    const p=(Date.now()-t0)/dur;
+    scale=1.5-p*1.05;
+    ring.style.transform="scale("+Math.max(.4,scale)+")";
+    ring.style.borderColor=Math.abs(scale-.62)<.07?"#30d158":"#64d2ff";
+    if(scale<.42) judge(null);
+  },16);
+  function judge(diff){
+    if(!active) return;
+    active=false;
+    let msg;
+    if(diff===null){ combo=0; msg="漏拍了"; bad(); }
+    else if(diff<.045){ combo++; score+=100+combo*5; msg="完美！"; fanfare(); }
+    else if(diff<.11){ combo++; score+=60; msg="不错"; good(); }
+    else if(diff<.2){ combo=0; score+=25; msg="差一点"; buzz(16); }
+    else{ combo=0; msg=scale>.62?"太早了":"太晚了"; bad(); }
+    $("#rhCore").textContent=msg;
+    $("#rhMsg").innerHTML="<b>"+msg+"</b> · 第 "+beat+" / "+total+" 拍";
+    sync();
+    after(()=>{ $("#rhCore").textContent="♪"; nextBeat(); },430);
+  }
+  $("#rhStage").onclick=()=>{
+    if(done) return;
+    if(!active&&beat===0){ nextBeat(); return; }
+    judge(Math.abs(scale-.62));
+  };
+  function finish(){
+    done=true; clearTimers();
+    const rec=record("rhythm",score,true,"最佳 "+score+" 分");
+    if(score>=900) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#64d2ff",
+      score>=1000?"节奏感爆棚":score>=650?"踩得很稳":"多听几拍就准了",
+      total+" 拍得分 "+score+"<br>盯住绿圈，在心里数拍子",rec);
+    setPill(score+" 分"); bindResult(gameRhythm);
+  }
+  $("#rhMsg").innerHTML="<b>点圆圈开始</b>，蓝圈缩到绿圈时再点";
+  sync();
+}
+
+/* ============ 38. 射箭靶心 ============ */
+let archeryLevel=1;
+function gameArchery(){
+  const arrows=6;
+  let shot=0, score=0, phase="x", pos=0, dir=1, lockX=50, done=false;
+  const speed=1.1+archeryLevel*.28;
+  stage.innerHTML=
+    infoRow([["分数","0","arScore"],["箭","0 / "+arrows,"arShot"],["关卡","第 "+archeryLevel+" 关","arLv"]])+
+    '<div class="archery" id="arTarget"><span class="cross" id="arCross">✛</span></div>'+
+    '<button class="bigbtn pink" id="arBtn" type="button" style="margin-top:12px">定住横向</button>'+
+    '<p class="hint" id="arMsg">先定横向，再定纵向<br>越接近靶心分越高，满分 10 环</p>';
+  setPill("0 分");
+  const cross=$("#arCross");
+  every(()=>{
+    if(done) return;
+    pos+=dir*speed;
+    if(pos>100){ pos=100; dir=-1; }
+    if(pos<0){ pos=0; dir=1; }
+    if(phase==="x"){ cross.style.left=pos+"%"; cross.style.top="50%"; }
+    else{ cross.style.left=lockX+"%"; cross.style.top=pos+"%"; }
+  },16);
+  $("#arBtn").onclick=()=>{
+    if(done) return;
+    buzz(14);
+    if(phase==="x"){
+      lockX=pos; phase="y"; pos=0; dir=1;
+      $("#arBtn").textContent="放箭！";
+      $("#arMsg").innerHTML="横向定住了，再定纵向";
+      beep(760,.07);
+      return;
+    }
+    shot++;
+    const dist=Math.hypot(lockX-50,pos-50);
+    const pts=dist<6?10:dist<14?9:dist<23?8:dist<33?6:dist<44?4:dist<55?2:0;
+    score+=pts*10;
+    const mark=document.createElement("span");
+    mark.className="hitmark";
+    mark.style.left=lockX+"%"; mark.style.top=pos+"%";
+    $("#arTarget").appendChild(mark);
+    $("#arScore").textContent=score;
+    $("#arShot").textContent=shot+" / "+arrows;
+    setPill(score+" 分");
+    if(pts>=9) fanfare(); else if(pts>=6) good(); else bad();
+    $("#arMsg").innerHTML="<b>"+pts+" 环！</b>"+(shot<arrows?" 下一箭":"");
+    phase="x"; pos=0; dir=1;
+    $("#arBtn").textContent="定住横向";
+    if(shot>=arrows){
+      done=true;
+      const rec=record("archery",score,true,"最佳 "+score+" 分");
+      if(score>=420) archeryLevel++;
+      after(()=>{
+        stage.innerHTML=resultHTML(score+"","#ffd60a",
+          score>=500?"神射手":score>=380?"射得很准":score>=240?"靶子都上去了":"风有点大",
+          arrows+" 箭得分 "+score+" / 600<br>"+(score>=420?"下一关准星移动更快":"等准星快到中心再按，提前一点点"),rec);
+        setPill(score+" 分"); bindResult(gameArchery);
+      },900);
+    }
+  };
+}
+
+/* ============ 39. 钓鱼时机 ============ */
+let fishingLevel=1;
+function gameFishing(){
+  const casts=8;
+  let cast=0, score=0, pos=0, dir=1, zoneStart=0, zoneWidth=0, done=false;
+  const speed=1.15+fishingLevel*.3;
+  stage.innerHTML=
+    infoRow([["分数","0","fiScore"],["竿","0 / "+casts,"fiCast"],["关卡","第 "+fishingLevel+" 关","fiLv"]])+
+    '<div class="promptbox"><span class="big-emoji" id="fiEmoji">🎣</span>'+
+    '<div class="qtext" id="fiMsg">浮标动了，看准时机提竿</div>'+
+    '<div class="qsub">停在绿色区钓到鱼，正中心是大鱼</div></div>'+
+    '<div class="barwrap"><div class="zone" id="fiZone"></div><div class="perfect" id="fiPerfect"></div>'+
+    '<div class="marker" id="fiMarker"></div></div>'+
+    '<button class="bigbtn green" id="fiBtn" type="button">提竿！</button>';
+  setPill("0 分");
+  function newCast(){
+    zoneWidth=Math.max(13,30-fishingLevel*3-cast*1.2);
+    zoneStart=rand(6,94-zoneWidth);
+    $("#fiZone").style.left=zoneStart+"%";
+    $("#fiZone").style.width=zoneWidth+"%";
+    const pw=zoneWidth*.32;
+    $("#fiPerfect").style.left=(zoneStart+(zoneWidth-pw)/2)+"%";
+    $("#fiPerfect").style.width=pw+"%";
+    $("#fiEmoji").textContent="🎣";
+    $("#fiMsg").textContent="浮标动了，看准时机提竿";
+  }
+  every(()=>{
+    if(done) return;
+    pos+=dir*speed;
+    if(pos>100){ pos=100; dir=-1; }
+    if(pos<0){ pos=0; dir=1; }
+    $("#fiMarker").style.left=pos+"%";
+  },16);
+  $("#fiBtn").onclick=()=>{
+    if(done) return;
+    cast++;
+    const center=zoneStart+zoneWidth/2;
+    const dist=Math.abs(pos-center);
+    let pts,emoji,msg;
+    if(dist<zoneWidth*.16){ pts=150; emoji="🐋"; msg="大鱼！钓到鲸鱼了"; fanfare(); }
+    else if(pos>=zoneStart&&pos<=zoneStart+zoneWidth){ pts=80; emoji=pick(["🐟","🐠","🦐"]); msg="钓到了！"; good(); }
+    else if(dist<zoneWidth*.85){ pts=25; emoji="🥫"; msg="钓到个罐头…"; buzz(16); }
+    else{ pts=0; emoji="💨"; msg="鱼跑了"; bad(); }
+    score+=pts;
+    $("#fiEmoji").textContent=emoji;
+    $("#fiMsg").textContent=msg+" +"+pts;
+    $("#fiScore").textContent=score;
+    $("#fiCast").textContent=cast+" / "+casts;
+    setPill(score+" 分");
+    if(cast>=casts){
+      done=true;
+      const rec=record("fishing",score,true,"最佳 "+score+" 分");
+      if(score>=560) fishingLevel++;
+      after(()=>{
+        stage.innerHTML=resultHTML(score+"","#64d2ff",
+          score>=800?"钓鱼大师":score>=520?"收获不错":score>=300?"钓到几条":"鱼都跑了",
+          casts+" 竿得分 "+score+"<br>"+(score>=560?"下一关绿色区更窄，浮标更快":"浮标进绿区中间再提竿"),rec);
+        setPill(score+" 分"); bindResult(gameFishing);
+      },950);
+    }else after(newCast,780);
+  };
+  newCast();
+}
+
+/* ============ 40. 跳一跳 ============ */
+let jumpLevel=1;
+function gameJump(){
+  const total=8;
+  let round=0, score=0, streak=0, power=0, charging=false, gap=0, goalW=0, busy=false, done=false;
+  stage.innerHTML=
+    infoRow([["分数","0","juScore"],["连跳","0","juStreak"],["跳","0 / "+total,"juRound"]])+
+    '<div class="jumpstage"><div class="plat" id="juFrom" style="left:4%;width:22%"></div>'+
+    '<div class="plat goal" id="juGoal"></div>'+
+    '<div class="jumper" id="juJumper" style="left:9%">🧑</div></div>'+
+    '<div class="barwrap"><div class="fill" id="juFill"></div></div>'+
+    '<button class="bigbtn" id="juBtn" type="button">按住蓄力，松开跳</button>'+
+    '<p class="hint" id="juMsg">蓄力越久跳得越远，落在绿色台子上<br>正中心有额外奖励</p>';
+  setPill("0 分");
+  function newRound(){
+    gap=rand(34,58+jumpLevel*2);
+    goalW=Math.max(13,22-jumpLevel*1.4-round*.5);
+    const goal=$("#juGoal");
+    goal.style.left=gap+"%"; goal.style.width=goalW+"%";
+    const j=$("#juJumper");
+    j.style.left="9%"; j.style.bottom="";
+    power=0; $("#juFill").style.width="0%";
+    busy=false;
+  }
+  every(()=>{
+    if(!charging||done) return;
+    power=Math.min(100,power+1.7);
+    $("#juFill").style.width=power+"%";
+    if(power>=100) release();
+  },16);
+  function release(){
+    if(!charging||busy||done) return;
+    charging=false; busy=true;
+    round++;
+    const land=15+power*.72;
+    const j=$("#juJumper");
+    j.style.left="calc("+land+"% - 18px)";
+    j.style.bottom="118px";
+    after(()=>{ j.style.bottom=""; },240);
+    const center=gap+goalW/2;
+    const dist=Math.abs(land-center);
+    let pts,msg;
+    if(dist<goalW*.18){ pts=150+streak*20; streak++; msg="正中心！完美落点"; fanfare(); }
+    else if(land>=gap&&land<=gap+goalW){ pts=80+streak*10; streak++; msg="稳稳落地"; good(); }
+    else{ pts=0; streak=0; msg=land<gap?"跳短了，掉下去了":"跳过头了"; bad(); buzz([50,40,50]); }
+    score+=pts;
+    $("#juScore").textContent=score;
+    $("#juStreak").textContent=streak;
+    $("#juRound").textContent=round+" / "+total;
+    setPill(score+" 分");
+    after(()=>{
+      $("#juMsg").innerHTML="<b>"+msg+"</b>"+(pts?" +"+pts:"");
+      if(round>=total){
+        done=true;
+        const rec=record("jump",score,true,"最佳 "+score+" 分");
+        if(score>=620) jumpLevel++;
+        after(()=>{
+          stage.innerHTML=resultHTML(score+"","#30d158",
+            score>=850?"跳跳王者":score>=560?"落点很稳":score>=320?"有点手感了":"台子太滑",
+            total+" 跳得分 "+score+"<br>"+(score>=620?"下一关台子更窄":"看台子距离估蓄力，别蓄满"),rec);
+          setPill(score+" 分"); bindResult(gameJump);
+        },700);
+      }else newRound();
+    },520);
+  }
+  const btn=$("#juBtn");
+  btn.addEventListener("pointerdown",e=>{ e.preventDefault(); if(!busy&&!done){ charging=true; power=0; buzz(8); } });
+  btn.addEventListener("pointerup",release);
+  btn.addEventListener("pointerleave",()=>{ if(charging) release(); });
+  newRound();
+}
+
+/* ============ 41. 找不同 ============ */
+function gameOddOne(){
+  const pairs=[["目","日"],["王","玉"],["未","末"],["土","士"],["人","入"],["大","太"],
+    ["辨","辩"],["己","已"],["干","于"],["牛","午"],["乌","鸟"],["日","曰"],
+    ["🍎","🍏"],["😀","😃"],["🐶","🐺"],["⭐","🌟"]];
+  const secs=35;
+  let score=0, streak=0, found=0, playing=true, lock=false;
+  let deadline=Date.now()+secs*1000;
+  stage.innerHTML=
+    infoRow([["分数","0","ooScore"],["连对","0","ooStreak"],["剩余",secs+"s","ooLeft"]])+
+    '<div class="timerbar"><i id="ooBar" style="width:100%"></i></div>'+
+    '<div class="board" id="ooBoard"></div>'+
+    '<p class="hint">满屏只有一个不一样，点它<br>找得越多格子越密，点错扣 2 秒</p>';
+  setPill("0 分");
+  every(()=>{
+    if(!playing) return;
+    const left=Math.max(0,deadline-Date.now())/1000;
+    const el=$("#ooLeft"); if(!el) return;
+    el.textContent=Math.ceil(left)+"s";
+    const bar=$("#ooBar"); bar.style.width=Math.min(100,left/secs*100)+"%";
+    bar.className=left<9?"low":"";
+    if(left<=0) end();
+  },100);
+  function ask(){
+    if(!playing) return;
+    const size=found<3?3:found<7?4:5;
+    const pair=pick(pairs);
+    const oddAt=randi(0,size*size-1);
+    const board=$("#ooBoard");
+    board.style.gridTemplateColumns="repeat("+size+",1fr)";
+    board.innerHTML=Array.from({length:size*size},(_,i)=>
+      '<button class="cell" type="button" data-i="'+i+'" style="font-size:'+(size===5?22:28)+'px;background:var(--card)">'+
+      (i===oddAt?pair[1]:pair[0])+'</button>').join("");
+    lock=false;
+    board.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{
+      if(!playing||lock) return;
+      if(+c.dataset.i===oddAt){
+        lock=true; found++; streak++;
+        score+=30+streak*5+(size-3)*15;
+        c.style.background="#14532d"; good();
+        if(streak%6===0) deadline+=3000;
+        after(ask,300);
+      }else{
+        streak=0; deadline-=2000;
+        c.style.background="#5c1a1a"; bad();
+      }
+      $("#ooScore").textContent=score;
+      $("#ooStreak").textContent=streak;
+      setPill(score+" 分");
+    });
+  }
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers();
+    const rec=record("oddone",score,true,"最佳 "+score+" 分");
+    if(found>=10) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#ffd60a",
+      found>=12?"火眼金睛":found>=8?"观察力很强":found>=5?"找到不少":"眼睛都看花了",
+      secs+" 秒找到 "+found+" 个 · 得分 "+score+"<br>从左上角一行一行扫最快",rec);
+    setPill(score+" 分"); bindResult(gameOddOne);
+  }
+  ask();
+}
+
+/* ============ 42. 单词拼写 ============ */
+function gameSpell(){
+  const bank=[
+    ["CAT","猫"],["DOG","狗"],["SUN","太阳"],["EGG","鸡蛋"],["BUS","公交车"],["PIG","猪"],
+    ["APPLE","苹果"],["WATER","水"],["HAPPY","开心"],["TIGER","老虎"],["HOUSE","房子"],["MUSIC","音乐"],
+    ["BANANA","香蕉"],["SCHOOL","学校"],["FRIEND","朋友"],["ORANGE","橙子"],["MONKEY","猴子"],["SUMMER","夏天"],
+    ["FOOTBALL","足球"],["ELEPHANT","大象"],["BUTTERFLY","蝴蝶"],["CHOCOLATE","巧克力"]
+  ];
+  const secs=60;
+  let score=0, solved=0, playing=true, word="", typed="", queue=shuffle(bank);
+  let deadline=Date.now()+secs*1000;
+  stage.innerHTML=
+    infoRow([["分数","0","spScore"],["拼对","0","spSolved"],["剩余",secs+"s","spLeft"]])+
+    '<div class="timerbar"><i id="spBar" style="width:100%"></i></div><div id="spBody"></div>';
+  setPill("0 分");
+  every(()=>{
+    if(!playing) return;
+    const left=Math.max(0,deadline-Date.now())/1000;
+    const el=$("#spLeft"); if(!el) return;
+    el.textContent=Math.ceil(left)+"s";
+    const bar=$("#spBar"); bar.style.width=Math.min(100,left/secs*100)+"%";
+    bar.className=left<12?"low":"";
+    if(left<=0) end();
+  },100);
+  function ask(){
+    if(!playing) return;
+    const pool=bank.filter(w=>solved<3?w[0].length<=3:solved<7?w[0].length<=5:true);
+    const item=pick(pool);
+    word=item[0]; typed="";
+    const letters=shuffle([...word]);
+    $("#spBody").innerHTML=
+      '<div class="promptbox"><div class="qtext">「'+item[1]+'」的英文</div>'+
+      '<div class="slots" id="spSlots">'+[...word].map(()=>'<span class="slot"></span>').join("")+'</div>'+
+      '<div class="qsub">按顺序点字母拼出来，点错扣 2 秒</div></div>'+
+      '<div class="letters">'+letters.map((ch,i)=>
+        '<button class="letter" type="button" data-ch="'+ch+'" data-i="'+i+'">'+ch+'</button>').join("")+'</div>';
+    stage.querySelectorAll(".letter").forEach(b=>b.onclick=()=>{
+      if(!playing||b.disabled) return;
+      if(b.dataset.ch===word[typed.length]){
+        typed+=b.dataset.ch;
+        b.disabled=true; b.classList.add("used"); good();
+        const slots=stage.querySelectorAll("#spSlots .slot");
+        slots[typed.length-1].textContent=b.dataset.ch;
+        slots[typed.length-1].classList.add("filled");
+        if(typed===word){
+          solved++;
+          score+=word.length*20;
+          deadline+=4000;
+          $("#spScore").textContent=score;
+          $("#spSolved").textContent=solved;
+          setPill(score+" 分");
+          fanfare();
+          after(ask,650);
+        }
+      }else{
+        deadline-=2000; bad(); buzz([30,40,30]);
+      }
+    });
+  }
+  function end(){
+    if(!playing) return;
+    playing=false; clearTimers();
+    const rec=record("spell",score,true,"最佳 "+score+" 分");
+    stage.innerHTML=resultHTML(score+"","#30d158",
+      solved>=9?"单词小达人":solved>=6?"拼得很溜":solved>=3?"不错，继续练":"字母有点调皮",
+      secs+" 秒拼对 "+solved+" 个单词 · 得分 "+score+"<br>拼对一个奖励 +4 秒，长单词分更高",rec);
+    setPill(score+" 分"); bindResult(gameSpell);
+  }
+  ask();
+}
+
+/* ============ 43. 数字记忆 ============ */
+function gameNumMem(){
+  let level=1, score=0, lives=3, answer="", typed="", phase="show", done=false;
+  stage.innerHTML=
+    infoRow([["关卡","第 1 关","nmLv"],["分数","0","nmScore"],["生命",'<span class="hearts">♥♥♥</span>',"nmLives"]])+
+    '<div id="nmBody"></div>';
+  setPill("0 分");
+  function sync(){
+    $("#nmLv").textContent="第 "+level+" 关";
+    $("#nmScore").textContent=score;
+    $("#nmLives").innerHTML='<span class="hearts">'+"♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives))+'</span>';
+    setPill(score+" 分");
+  }
+  function showNumber(){
+    if(done) return;
+    phase="show"; typed="";
+    const len=2+level;
+    answer=Array.from({length:len},()=>randi(0,9)).join("");
+    if(answer[0]==="0") answer="1"+answer.slice(1);
+    $("#nmBody").innerHTML=
+      '<div class="promptbox"><div class="qsub">记住这个 '+len+' 位数</div>'+
+      '<div class="qtext" style="font-size:52px;letter-spacing:.12em">'+answer+'</div>'+
+      '<div class="qsub" id="nmCount">马上盖住…</div></div>';
+    sync();
+    after(()=>{
+      if(done) return;
+      phase="input";
+      $("#nmBody").innerHTML=
+        '<div class="promptbox"><div class="qsub">刚才的数字是？</div>'+
+        '<div class="slots" id="nmSlots">'+[...answer].map(()=>'<span class="slot"></span>').join("")+'</div></div>'+
+        '<div class="keypad">'+[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>
+          '<button type="button" data-k="'+k+'">'+k+'</button>').join("")+'</div>';
+      stage.querySelectorAll(".keypad button").forEach(b=>b.onclick=()=>key(b.dataset.k));
+    },1400+len*350);
+  }
+  function key(k){
+    if(done||phase!=="input") return;
+    if(k==="⌫") typed=typed.slice(0,-1);
+    else if(k==="✓"){ check(); return; }
+    else if(typed.length<answer.length) typed+=k;
+    buzz(7);
+    const slots=stage.querySelectorAll("#nmSlots .slot");
+    slots.forEach((s,i)=>{ s.textContent=typed[i]||""; s.classList.toggle("filled",!!typed[i]); });
+    if(typed.length===answer.length) after(check,260);
+  }
+  function check(){
+    if(done||phase!=="input"||typed.length<answer.length) return;
+    phase="wait";
+    if(typed===answer){
+      score+=level*60; level++; fanfare();
+      $("#nmBody").innerHTML='<div class="promptbox"><span class="big-emoji">✅</span><div class="qtext">记对了！</div><div class="qsub">下一关多一位</div></div>';
+      sync();
+      after(showNumber,900);
+    }else{
+      lives--; bad(); buzz([50,40,50]);
+      $("#nmBody").innerHTML='<div class="promptbox"><span class="big-emoji">❌</span>'+
+        '<div class="qtext">是 '+answer+'</div><div class="qsub">你输入了 '+typed+'</div></div>';
+      sync();
+      if(lives<=0){
+        done=true;
+        const rec=record("nummem",score,true,"最佳 "+score+" 分");
+        after(()=>{
+          stage.innerHTML=resultHTML(score+"","#64d2ff",
+            level>=7?"过目不忘":level>=5?"记性很好":"数字有点长",
+            "冲到第 "+level+" 关 · 得分 "+score+"<br>小窍门：把数字分组，比如 3 位一组念",rec);
+          setPill(score+" 分"); bindResult(gameNumMem);
+        },1100);
+      }else after(showNumber,1300);
+    }
+  }
+  showNumber();
+}
+
+/* ============ 44. 顺序点击 ============ */
+let schulteLevel=1;
+function gameSchulte(){
+  const N=Math.min(5,2+schulteLevel);
+  const total=N*N;
+  let next=1, mistakes=0, t0=Date.now(), done=false;
+  const nums=shuffle(Array.from({length:total},(_,i)=>i+1));
+  stage.innerHTML=
+    infoRow([["关卡","第 "+schulteLevel+" 关","scLv"],["下一个","1","scNext"],["用时","0s","scTime"]])+
+    '<div class="board" id="scBoard" style="grid-template-columns:repeat('+N+',1fr)"></div>'+
+    '<p class="hint">从 1 开始按顺序点到 '+total+'<br>点错加 2 秒罚时</p>';
+  setPill("找 1");
+  every(()=>{
+    const el=$("#scTime");
+    if(el&&!done) el.textContent=Math.round((Date.now()-t0)/1000+mistakes*2)+"s";
+  },400);
+  $("#scBoard").innerHTML=nums.map(n=>
+    '<button class="cell" type="button" data-n="'+n+'" style="font-size:'+(N===5?20:26)+'px">'+n+'</button>').join("");
+  stage.querySelectorAll("#scBoard .cell").forEach(c=>c.onclick=()=>{
+    if(done) return;
+    const n=+c.dataset.n;
+    if(n===next){
+      c.style.background="#14532d"; c.disabled=true; good();
+      next++;
+      $("#scNext").textContent=next>total?"完成":next;
+      setPill(next>total?"完成":"找 "+next);
+      if(next>total){
+        done=true; clearTimers();
+        const secs=Math.round((Date.now()-t0)/1000)+mistakes*2;
+        const score=Math.max(150,total*45-secs*12)+schulteLevel*60;
+        const rec=record("schulte",score,true,"最佳 "+score+" 分");
+        schulteLevel++; fanfare();
+        after(()=>{
+          stage.innerHTML=resultHTML(secs+"s","#ffd60a","全部点完！",
+            total+" 个数字 · 用时 "+secs+" 秒（含罚时）· 得分 "+score+"<br>下一关 "+Math.min(5,2+schulteLevel)+"×"+Math.min(5,2+schulteLevel)+" 更密",rec);
+          setPill(score+" 分"); bindResult(gameSchulte);
+        },600);
+      }
+    }else{
+      mistakes++; bad();
+      c.style.background="#5c1a1a";
+      after(()=>{ if(!c.disabled) c.style.background=""; },350);
+    }
+  });
+}
+
+/* ============ 45. 位置记忆 ============ */
+function gamePosMem(){
+  let level=1, score=0, lives=3, targets=new Set(), picked=new Set(), phase="show", done=false;
+  stage.innerHTML=
+    infoRow([["关卡","第 1 关","pmLv"],["分数","0","pmScore"],["生命",'<span class="hearts">♥♥♥</span>',"pmLives"]])+
+    '<div class="board" id="pmBoard" style="grid-template-columns:repeat(4,1fr)"></div>'+
+    '<p class="hint" id="pmMsg">记住亮起的格子</p>';
+  setPill("0 分");
+  function sync(){
+    $("#pmLv").textContent="第 "+level+" 关";
+    $("#pmScore").textContent=score;
+    $("#pmLives").innerHTML='<span class="hearts">'+"♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives))+'</span>';
+    setPill(score+" 分");
+  }
+  function render(){
+    $("#pmBoard").innerHTML=Array.from({length:16},(_,i)=>{
+      let bg="var(--card2)",label="";
+      if(phase==="show"&&targets.has(i)){ bg="#ffd60a"; label="⭐"; }
+      if(phase==="input"&&picked.has(i)){ bg="#14532d"; label="✓"; }
+      if(phase==="reveal"){
+        if(targets.has(i)&&picked.has(i)){ bg="#14532d"; label="✓"; }
+        else if(targets.has(i)){ bg="#8a6d00"; label="⭐"; }
+        else if(picked.has(i)){ bg="#5c1a1a"; label="✗"; }
+      }
+      return '<button class="cell" type="button" data-i="'+i+'" style="background:'+bg+';font-size:22px">'+label+'</button>';
+    }).join("");
+    stage.querySelectorAll("#pmBoard .cell").forEach(c=>c.onclick=()=>tap(+c.dataset.i));
+    sync();
+  }
+  function newRound(){
+    if(done) return;
+    const count=Math.min(9,2+level);
+    targets=new Set();
+    while(targets.size<count) targets.add(randi(0,15));
+    picked=new Set(); phase="show";
+    $("#pmMsg").innerHTML="记住这 <b>"+count+"</b> 个亮格子的位置";
+    render();
+    after(()=>{
+      if(done) return;
+      phase="input";
+      $("#pmMsg").innerHTML="点出刚才亮的 <b>"+count+"</b> 个格子";
+      render();
+    },1500+count*220);
+  }
+  function tap(i){
+    if(done||phase!=="input"||picked.has(i)) return;
+    picked.add(i); buzz(8); render();
+    if(picked.size<targets.size) return;
+    phase="reveal";
+    const hits=[...picked].filter(x=>targets.has(x)).length;
+    if(hits===targets.size){
+      score+=level*70; level++; fanfare();
+      $("#pmMsg").innerHTML="<b>全对！</b>下一关多一个格子";
+      render();
+      after(newRound,1100);
+    }else{
+      lives--; bad();
+      $("#pmMsg").innerHTML="<b>对了 "+hits+" / "+targets.size+"</b>，黄色是漏掉的";
+      render();
+      if(lives<=0){
+        done=true;
+        const rec=record("posmem",score,true,"最佳 "+score+" 分");
+        after(()=>{
+          stage.innerHTML=resultHTML(score+"","#ffd60a",
+            level>=6?"空间记忆超强":level>=4?"记性不错":"格子有点多",
+            "冲到第 "+level+" 关 · 得分 "+score+"<br>小窍门：把亮格子连成图案记",rec);
+          setPill(score+" 分"); bindResult(gamePosMem);
+        },1400);
+      }else after(newRound,1600);
+    }
+  }
+  newRound();
+}
+
+/* ============ 46. 字母接龙 ============ */
+let alphabetLevel=1;
+function gameAlphabet(){
+  const count=Math.min(12,5+alphabetLevel);
+  const start=randi(0,26-count);
+  const letters=Array.from({length:count},(_,i)=>String.fromCharCode(65+start+i));
+  let next=0, mistakes=0, t0=Date.now(), done=false;
+  stage.innerHTML=
+    infoRow([["关卡","第 "+alphabetLevel+" 关","alLv"],["下一个",letters[0],"alNext"],["用时","0s","alTime"]])+
+    '<div class="board" id="alBoard" style="grid-template-columns:repeat(4,1fr)"></div>'+
+    '<p class="hint">按字母表顺序从 '+letters[0]+' 点到 '+letters[count-1]+'<br>点错加 2 秒罚时</p>';
+  setPill("找 "+letters[0]);
+  every(()=>{
+    const el=$("#alTime");
+    if(el&&!done) el.textContent=Math.round((Date.now()-t0)/1000+mistakes*2)+"s";
+  },400);
+  $("#alBoard").innerHTML=shuffle(letters).map(ch=>
+    '<button class="cell" type="button" data-ch="'+ch+'" style="font-size:28px">'+ch+'</button>').join("");
+  stage.querySelectorAll("#alBoard .cell").forEach(c=>c.onclick=()=>{
+    if(done) return;
+    if(c.dataset.ch===letters[next]){
+      c.style.background="#14532d"; c.disabled=true; good();
+      next++;
+      $("#alNext").textContent=next>=count?"完成":letters[next];
+      setPill(next>=count?"完成":"找 "+letters[next]);
+      if(next>=count){
+        done=true; clearTimers();
+        const secs=Math.round((Date.now()-t0)/1000)+mistakes*2;
+        const score=Math.max(150,count*55-secs*10)+alphabetLevel*50;
+        const rec=record("alphabet",score,true,"最佳 "+score+" 分");
+        alphabetLevel++; fanfare();
+        after(()=>{
+          stage.innerHTML=resultHTML(secs+"s","#30d158","接龙完成！",
+            count+" 个字母 · 用时 "+secs+" 秒 · 得分 "+score+"<br>下一关字母更多",rec);
+          setPill(score+" 分"); bindResult(gameAlphabet);
+        },600);
+      }
+    }else{
+      mistakes++; bad();
+      c.style.background="#5c1a1a";
+      after(()=>{ if(!c.disabled) c.style.background=""; },350);
+    }
+  });
+}
+
+/* ============ 47. 骰子比大小 ============ */
+function gameDice(){
+  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+  const total=12;
+  let cur=randi(1,6), round=0, chips=100, streak=0, busy=false;
+  stage.innerHTML=
+    infoRow([["筹码","100","diChips"],["连对","0","diStreak"],["轮次","0 / "+total,"diRound"]])+
+    '<div class="promptbox"><span class="diceface" id="diFace">'+faces[cur-1]+'</span>'+
+    '<div class="qtext" id="diMsg">现在是 '+cur+' 点</div>'+
+    '<div class="qsub">猜下一把比它大还是小<br>猜对 +20，连对有加成；猜相同赔率最高 +80</div></div>'+
+    '<div class="ctlrow"><button type="button" data-b="small" class="small">⬇ 更小</button>'+
+    '<button type="button" data-b="same" class="small">＝ 相同</button>'+
+    '<button type="button" data-b="big" class="small">⬆ 更大</button></div>';
+  setPill("100 筹码");
+  function sync(){
+    $("#diChips").textContent=chips;
+    $("#diStreak").textContent=streak;
+    $("#diRound").textContent=round+" / "+total;
+    setPill(chips+" 筹码");
+  }
+  stage.querySelectorAll(".ctlrow button").forEach(b=>b.onclick=()=>{
+    if(busy) return;
+    busy=true; round++;
+    const bet=b.dataset.b;
+    let flips=0;
+    const roll=every(()=>{
+      $("#diFace").textContent=faces[randi(0,5)];
+      beep(700,.04);
+      if(++flips>=7){
+        clearInterval(roll);
+        const next=randi(1,6);
+        $("#diFace").textContent=faces[next-1];
+        const result=next>cur?"big":next<cur?"small":"same";
+        if(result===bet){
+          streak++;
+          const pts=(bet==="same"?80:20)+Math.min(40,(streak-1)*10);
+          chips+=pts; good();
+          $("#diMsg").textContent="摇出 "+next+" 点，猜对了 +"+pts;
+        }else{
+          streak=0; chips-=15; bad();
+          $("#diMsg").textContent="摇出 "+next+" 点，猜错了 −15";
+        }
+        cur=next; sync(); busy=false;
+        if(round>=total||chips<=0) after(finish,900);
+      }
+    },70);
+  });
+  function finish(){
+    clearTimers();
+    const rec=record("dice",chips,true,"最佳 "+chips+" 筹码");
+    if(chips>=220) fanfare(); else good();
+    stage.innerHTML=resultHTML(chips+"","#ff9f0a",
+      chips>=260?"赌神附体":chips>=170?"手气不错":chips>=100?"小赚一笔":"手气欠佳",
+      total+" 轮后筹码 "+chips+"（开局 100）<br>点数大时猜小、点数小时猜大，胜率更高",rec);
+    setPill(chips+" 筹码"); bindResult(gameDice);
+  }
+  sync();
+}
+
+/* ============ 48. 猜硬币 ============ */
+function gameCoin(){
+  const total=12;
+  let round=0, score=0, streak=0, busy=false;
+  stage.innerHTML=
+    infoRow([["分数","0","coScore"],["连对","0","coStreak"],["轮次","0 / "+total,"coRound"]])+
+    '<div class="promptbox"><span class="big-emoji" id="coFace">🪙</span>'+
+    '<div class="qtext" id="coMsg">猜正还是反？</div>'+
+    '<div class="qsub">连对越多分越高，连对 5 次有大奖</div></div>'+
+    '<div class="ctlrow"><button type="button" data-g="head" class="small">🌟 正面</button>'+
+    '<button type="button" data-g="tail" class="small">🌙 反面</button></div>';
+  setPill("0 分");
+  stage.querySelectorAll(".ctlrow button").forEach(b=>b.onclick=()=>{
+    if(busy) return;
+    busy=true; round++;
+    const guess=b.dataset.g;
+    const faceEl=$("#coFace");
+    let flips=0;
+    const spin=every(()=>{
+      faceEl.textContent=flips%2?"🌙":"🌟";
+      beep(900,.04);
+      if(++flips>=8){
+        clearInterval(spin);
+        const result=Math.random()<.5?"head":"tail";
+        faceEl.textContent=result==="head"?"🌟":"🌙";
+        if(result===guess){
+          streak++;
+          let pts=20+streak*10;
+          if(streak===5) pts+=100;
+          score+=pts; good();
+          $("#coMsg").textContent="猜对了 +"+pts+(streak>=3?" · "+streak+" 连对":"");
+        }else{
+          streak=0; bad();
+          $("#coMsg").textContent="是"+(result==="head"?"正面":"反面")+"，连对断了";
+        }
+        $("#coScore").textContent=score;
+        $("#coStreak").textContent=streak;
+        $("#coRound").textContent=round+" / "+total;
+        setPill(score+" 分");
+        busy=false;
+        if(round>=total) after(finish,900);
+      }
+    },75);
+  });
+  function finish(){
+    clearTimers();
+    const rec=record("coin",score,true,"最佳 "+score+" 分");
+    if(score>=420) fanfare(); else good();
+    stage.innerHTML=resultHTML(score+"","#ffd60a",
+      score>=500?"运气爆棚":score>=320?"手气不错":"硬币不听话",
+      total+" 轮得分 "+score+"<br>纯运气游戏，连对才是王道",rec);
+    setPill(score+" 分"); bindResult(gameCoin);
+  }
+}
+
+/* ============ 49. 21 点 ============ */
+function gameBlackjack(){
+  let chips=500, bet=50, deck=[], player=[], dealer=[], phase="bet", hands=0;
+  const suits=["♠","♥","♦","♣"];
+  stage.innerHTML=
+    infoRow([["筹码","500","bjChips"],["下注","50","bjBet"],["局数","0","bjHands"]])+
+    '<div id="bjBody"></div>';
+  setPill("500 筹码");
+  function newDeck(){
+    deck=[];
+    suits.forEach(s=>{ for(let r=1;r<=13;r++) deck.push({r,s}); });
+    deck=shuffle(deck);
+  }
+  function value(hand){
+    let v=0,aces=0;
+    hand.forEach(c=>{ v+=Math.min(10,c.r); if(c.r===1) aces++; });
+    while(v<=11&&aces>0){ v+=10; aces--; }
+    return v;
+  }
+  function cardHTML(c,hidden){
+    if(hidden) return '<span class="minicard back">？</span>';
+    const rank=c.r===1?"A":c.r===11?"J":c.r===12?"Q":c.r===13?"K":c.r;
+    const red=c.s==="♥"||c.s==="♦";
+    return '<span class="minicard'+(red?" red":"")+'">'+rank+c.s+'</span>';
+  }
+  function sync(){
+    $("#bjChips").textContent=chips;
+    $("#bjBet").textContent=bet;
+    $("#bjHands").textContent=hands;
+    setPill(chips+" 筹码");
+  }
+  function renderBet(msg){
+    phase="bet"; sync();
+    $("#bjBody").innerHTML=
+      '<div class="promptbox"><span class="big-emoji">🃏</span>'+
+      '<div class="qtext">'+(msg||"21 点：比庄家更接近 21")+'</div>'+
+      '<div class="qsub">筹码 '+chips+' · 选下注金额开局<br>A 算 1 或 11，J/Q/K 算 10</div></div>'+
+      '<div class="ctlrow">'+[50,100,200].map(b=>
+        '<button type="button" data-bet="'+b+'" class="small"'+(b>chips?" disabled style='opacity:.35'":"")+'>下注 '+b+'</button>'
+      ).join("")+'</div>'+
+      (hands>0?'<div class="ctlrow"><button type="button" id="bjCash" class="small">💰 结算离场</button></div>':"");
+    stage.querySelectorAll("[data-bet]").forEach(b=>b.onclick=()=>deal(+b.dataset.bet));
+    const cash=$("#bjCash");
+    if(cash) cash.onclick=finish;
+  }
+  function renderPlay(reveal,msg){
+    sync();
+    $("#bjBody").innerHTML=
+      '<div class="promptbox"><div class="qsub">庄家 '+(reveal?value(dealer)+" 点":"？ 点")+'</div>'+
+      '<div class="handrow">'+dealer.map((c,i)=>cardHTML(c,!reveal&&i===1)).join("")+'</div>'+
+      '<div class="qsub">你 '+value(player)+' 点 · 下注 '+bet+'</div>'+
+      '<div class="handrow">'+player.map(c=>cardHTML(c)).join("")+'</div>'+
+      '<div class="qtext" style="font-size:19px">'+(msg||"要牌还是停牌？")+'</div></div>'+
+      (phase==="play"
+        ?'<div class="ctlrow"><button type="button" id="bjHit" class="small">🃏 要牌</button>'+
+         '<button type="button" id="bjStand" class="small">✋ 停牌</button></div>'
+        :'<div class="ctlrow"><button type="button" id="bjNext" class="small">下一局</button>'+
+         '<button type="button" id="bjCash2" class="small">💰 结算</button></div>');
+    if(phase==="play"){
+      $("#bjHit").onclick=hit;
+      $("#bjStand").onclick=stand;
+    }else{
+      $("#bjNext").onclick=()=>{ if(chips<50) finish(); else renderBet(); };
+      $("#bjCash2").onclick=finish;
+    }
+  }
+  function deal(amount){
+    bet=amount; chips-=bet; hands++;
+    if(deck.length<15) newDeck();
+    player=[deck.pop(),deck.pop()];
+    dealer=[deck.pop(),deck.pop()];
+    phase="play"; buzz(12);
+    if(value(player)===21){
+      const win=Math.round(bet*2.5);
+      chips+=win; phase="done"; fanfare();
+      renderPlay(true,"🎉 21 点！赢 "+win+" 筹码");
+      return;
+    }
+    renderPlay(false);
+  }
+  function hit(){
+    player.push(deck.pop()); buzz(10);
+    if(value(player)>21){
+      phase="done"; bad();
+      renderPlay(true,"💥 爆了！"+value(player)+" 点，输掉下注");
+    }else renderPlay(false);
+  }
+  function stand(){
+    while(value(dealer)<17) dealer.push(deck.pop());
+    const pv=value(player), dv=value(dealer);
+    phase="done";
+    if(dv>21||pv>dv){ chips+=bet*2; fanfare(); renderPlay(true,"🏆 你赢了！+"+bet+" 筹码"); }
+    else if(pv===dv){ chips+=bet; good(); renderPlay(true,"🤝 平局，退回下注"); }
+    else{ bad(); renderPlay(true,"庄家 "+dv+" 点更大，输掉下注"); }
+  }
+  function finish(){
+    clearTimers();
+    const rec=record("blackjack",chips,true,"最佳 "+chips+" 筹码");
+    stage.innerHTML=resultHTML(chips+"","#30d158",
+      chips>=1000?"赌场克星":chips>=650?"赢了不少":chips>=500?"小赚离场":"筹码缩水了",
+      "打了 "+hands+" 局 · 最终筹码 "+chips+"（开局 500）<br>16 点以下要牌，17 点以上停牌更稳",rec);
+    setPill(chips+" 筹码"); bindResult(gameBlackjack);
+  }
+  newDeck();
+  renderBet();
+}
+
+/* ============ 50. 抽卡收集 ============ */
+function gameGacha(){
+  const pool=[
+    ["N","🐛","毛毛虫",10,"#8e8e93"],["N","🐜","蚂蚁",10,"#8e8e93"],["N","🐌","蜗牛",10,"#8e8e93"],
+    ["R","🐸","青蛙",30,"#64d2ff"],["R","🐰","兔子",30,"#64d2ff"],["R","🦊","狐狸",30,"#64d2ff"],["R","🐼","熊猫",30,"#64d2ff"],
+    ["SR","🦁","狮子",80,"#bf5af2"],["SR","🐯","老虎",80,"#bf5af2"],["SR","🦄","独角兽",80,"#bf5af2"],
+    ["SSR","🐲","神龙",200,"#ffd60a"],["SSR","👑","国王",200,"#ffd60a"]
+  ];
+  let coins=1000, draws=0, pity=0, collection=new Map(), points=0, last=null;
+  stage.innerHTML=
+    infoRow([["金币","1000","gaCoins"],["已收集","0 / "+pool.length,"gaColl"],["积分","0","gaPoints"]])+
+    '<div id="gaBody"></div>';
+  setPill("1000 金币");
+  function sync(){
+    $("#gaCoins").textContent=coins;
+    $("#gaColl").textContent=collection.size+" / "+pool.length;
+    $("#gaPoints").textContent=points;
+    setPill(coins+" 金币");
+  }
+  function render(msg){
+    sync();
+    const card=last
+      ?'<div class="gachacard" style="border-color:'+last[4]+'"><span class="face">'+last[1]+'</span>'+
+       '<div class="rarity" style="color:'+last[4]+'">'+last[0]+'</div>'+
+       '<div class="cname">'+last[2]+'</div><div class="qsub" style="color:var(--sub);font-size:13px">'+msg+'</div></div>'
+      :'<div class="gachacard"><span class="face">🎁</span><div class="cname">抽卡机</div>'+
+       '<div class="qsub" style="color:var(--sub);font-size:13px">集齐 '+pool.length+' 种伙伴，SSR 最稀有<br>20 抽没出 SSR 必出，重复卡换金币</div></div>';
+    const owned=pool.filter(p=>collection.has(p[2]))
+      .map(p=>'<span title="'+p[2]+'" style="font-size:26px">'+p[1]+'</span>').join(" ");
+    $("#gaBody").innerHTML=card+
+      (owned?'<p class="hint" style="margin-bottom:10px">我的伙伴：'+owned+'</p>':"")+
+      '<div class="ctlrow"><button type="button" id="gaOne" class="small"'+(coins<100?" disabled style='opacity:.35'":"")+'>抽 1 次 · 100</button>'+
+      '<button type="button" id="gaTen" class="small"'+(coins<900?" disabled style='opacity:.35'":"")+'>抽 10 次 · 900</button></div>'+
+      '<div class="ctlrow"><button type="button" id="gaFinish" class="small">🏁 结算成绩</button></div>';
+    const one=$("#gaOne"), ten=$("#gaTen");
+    if(one) one.onclick=()=>draw(1);
+    if(ten) ten.onclick=()=>draw(10);
+    $("#gaFinish").onclick=finish;
+  }
+  function drawOnce(){
+    pity++;
+    let rarity;
+    const r=Math.random()*100;
+    if(pity>=20) rarity="SSR";
+    else rarity=r<4?"SSR":r<16?"SR":r<46?"R":"N";
+    if(rarity==="SSR") pity=0;
+    const candidates=pool.filter(p=>p[0]===rarity);
+    const card=pick(candidates);
+    draws++;
+    const isNew=!collection.has(card[2]);
+    if(isNew){ collection.set(card[2],card); points+=card[3]; }
+    else{ coins+=Math.round(card[3]*1.5); points+=Math.round(card[3]/2); }
+    return {card,isNew};
+  }
+  function draw(n){
+    const cost=n===1?100:900;
+    if(coins<cost) return;
+    coins-=cost;
+    let best=null,newCount=0;
+    for(let i=0;i<n;i++){
+      const res=drawOnce();
+      if(res.isNew) newCount++;
+      if(!best||res.card[3]>best.card[3]) best=res;
+    }
+    last=best.card;
+    if(best.card[0]==="SSR") fanfare();
+    else if(best.card[0]==="SR") good();
+    else buzz(16);
+    render(n===1
+      ?(best.isNew?"✨ 新伙伴加入！":"重复了，换成金币")
+      :"十连抽完成，新伙伴 "+newCount+" 个，最稀有的是它");
+    if(collection.size===pool.length) after(finish,1200);
+  }
+  function finish(){
+    clearTimers();
+    const score=points+collection.size*100;
+    const rec=record("gacha",score,true,"最佳 "+score+" 分");
+    if(collection.size>=10) fanfare();
+    stage.innerHTML=resultHTML(collection.size+" / "+pool.length,"#ffd60a",
+      collection.size===pool.length?"全收集！欧皇本皇":collection.size>=9?"收集大户":collection.size>=6?"伙伴不少":"运气在路上",
+      "抽了 "+draws+" 次 · 积分 "+points+" · 总分 "+score+"<br>重复卡会换金币，攒着抽十连更划算",rec);
+    setPill(score+" 分"); bindResult(gameGacha);
+  }
+  render();
+}
+
+/* ============ registry + home ============ */
+const ICONS={
+  bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2z"/></svg>',
+  tap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="4.5" fill="currentColor" stroke="none"/><path d="M12 3v3M4.9 5.9l2.1 2.1M19.1 5.9 17 8M3 13h3M18 13h3"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2.2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2.2" opacity=".55"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2.2" opacity=".55"/><rect x="13" y="13" width="7.5" height="7.5" rx="2.2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 2.5h5M12 2.5V6"/><circle cx="12" cy="14" r="7.5"/><path d="M12 10v4l2.8 1.8"/></svg>',
+  scissors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.3 8.3 20 19M8.3 15.7 20 5"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 19h.01M12 19h.01M15.5 19h.01" stroke-width="2.6"/></svg>',
+  palette:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="3.4"/><circle cx="17" cy="7" r="3.4" opacity=".6"/><circle cx="7" cy="17" r="3.4" opacity=".6"/><circle cx="17" cy="17" r="3.4"/></svg>',
+  hash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M4 9h17M3 15.5h17"/></svg>',
+  snake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 18.5h9a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/><circle cx="19.5" cy="4.5" r="1.8" fill="currentColor" stroke="none"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3.5h13v17H5z"/><path d="M5 3.5v17M9 8h6M9 12h6"/></svg>',
+  music:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5V6l11-2.2V16h-2V6.3L11 8v10.5a3.5 3.5 0 1 1-2-3.2z"/></svg>',
+  dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.2" cy="8.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.7" fill="currentColor" stroke="none"/></svg>',
+  cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="12" height="15" rx="2.5" transform="rotate(-8 9 13)"/><rect x="10" y="3.5" width="12" height="15" rx="2.5" transform="rotate(8 16 11)" fill="currentColor" fill-opacity=".25"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="8" width="17" height="4"/><path d="M5.5 12v8.5h13V12M12 8v12.5M12 8s-4.5.2-4.5-2.6C7.5 3 12 3.4 12 8zm0 0s4.5.2 4.5-2.6C16.5 3 12 3.4 12 8z"/></svg>',
+  bomb:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="10.5" cy="14.5" r="7"/><path d="M14.5 8.5 17 5l1.8 1.8L16.5 10zM18.5 2.5l.9 2.2M21.5 5.5l-2.2.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  maze:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4h16v16H4zM4 9h11M9 9v6h11M9 15H4M15 15v5"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 21 7.5v9L12 21 3 16.5v-9L12 3z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+  balloon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="9" rx="6.5" ry="7.5" fill="currentColor" fill-opacity=".3"/><path d="M12 16.5v2M12 18.5c0 1.6-1.8 1.6-1.8 3.2"/></svg>',
+  fish:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12c3-4.2 7-6.5 11-6.5 3.4 0 5.8 2.4 7 6.5-1.2 4.1-3.6 6.5-7 6.5C10 18.5 6 16.2 3 12z" opacity=".85"/><circle cx="16.5" cy="10.5" r="1.5" fill="#000"/></svg>',
+  basket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h16l-2 10H6L4 10z"/><path d="M8 10c0-4 1.8-6.5 4-6.5S16 6 16 10M9.5 14v3M14.5 14v3"/></svg>',
+  brick:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="8" height="5" rx="1.2"/><rect x="13" y="4" width="8" height="5" rx="1.2" opacity=".6"/><rect x="3" y="11" width="8" height="5" rx="1.2" opacity=".6"/><rect x="13" y="11" width="8" height="5" rx="1.2"/><circle cx="12" cy="20" r="2"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5z"/></svg>',
+  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M9 9.2c.6-1 1.7-1.5 3-1.5 1.8 0 3 .9 3 2.1 0 2.9-6 1.6-6 4.3 0 1.2 1.3 2.1 3 2.1 1.3 0 2.4-.5 3-1.5" stroke-linecap="round"/></svg>',
+  letter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20 12 4l7 16M7.8 14h8.4"/></svg>',
+  arrows:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M6.5 8.5 12 3l5.5 5.5M6.5 15.5 12 21l5.5-5.5"/></svg>',
+  brain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M8.5 4.5A3.5 3.5 0 0 0 5 8c-1.7.6-2.5 2-2.5 3.5 0 1 .4 1.9 1 2.5A4 4 0 0 0 8 19.5c.8 0 1.2-.5 1.2-1.3V6c0-.9-.3-1.5-.7-1.5zM15.5 4.5A3.5 3.5 0 0 1 19 8c1.7.6 2.5 2 2.5 3.5 0 1-.4 1.9-1 2.5A4 4 0 0 1 16 19.5c-.8 0-1.2-.5-1.2-1.3V6c0-.9.3-1.5.7-1.5z"/></svg>'
+};
+const CATS=[
+  {id:"speed", name:"手速反应"},
+  {id:"brain", name:"脑力记忆"},
+  {id:"board", name:"棋盘益智"},
+  {id:"action",name:"动作闯关"},
+  {id:"luck",  name:"运气休闲"}
+];
+const GAMES=[
+  /* 手速反应 */
+  {id:"reaction", cat:"speed", name:"反应速度", desc:"变绿瞬间点下去", color:"#ffd60a", icon:"bolt", run:gameReaction},
+  {id:"mole", cat:"speed", name:"打地鼠", desc:"金地鼠 +3，别打炸弹", color:"#30d158", icon:"target", run:gameMole},
+  {id:"click", cat:"speed", name:"疯狂点击", desc:"8 秒能点多少次", color:"#bf5af2", icon:"tap", run:gameClick},
+  {id:"stopwatch", cat:"speed", name:"精准停表", desc:"停在目标秒数上", color:"#ff9f0a", icon:"clock", run:gameStopwatch},
+  {id:"arrow", cat:"speed", name:"方向反应", desc:"红箭头点反方向", color:"#30d158", icon:"arrows", run:gameArrow},
+  {id:"sort", cat:"speed", name:"快速分类", desc:"它属于哪一类", color:"#64d2ff", icon:"grid", run:gameSort},
+  {id:"rhythm", cat:"speed", name:"节奏大师", desc:"蓝圈碰绿圈时点", color:"#64d2ff", icon:"music", run:gameRhythm},
+  {id:"oddone", cat:"speed", name:"找不同", desc:"满屏只有一个不一样", color:"#ffd60a", icon:"eye", run:gameOddOne},
+  {id:"schulte", cat:"speed", name:"顺序点击", desc:"从 1 点到最大", color:"#ff9f0a", icon:"hash", run:gameSchulte},
+  {id:"alphabet", cat:"speed", name:"字母接龙", desc:"按字母表顺序点", color:"#30d158", icon:"letter", run:gameAlphabet},
+  /* 脑力记忆 */
+  {id:"memory", cat:"brain", name:"记忆顺序", desc:"记住亮灯的顺序", color:"#64d2ff", icon:"brain", run:gameMemory},
+  {id:"math", cat:"brain", name:"数字速算", desc:"45 秒，越算越难", color:"#ff9f0a", icon:"calc", run:gameMath},
+  {id:"stroop", cat:"brain", name:"颜色陷阱", desc:"点墨水色，别读字", color:"#bf5af2", icon:"palette", run:gameStroop},
+  {id:"guess", cat:"brain", name:"猜数字", desc:"范围越猜越小", color:"#64d2ff", icon:"hash", run:gameGuess},
+  {id:"clocktime", cat:"brain", name:"认时钟", desc:"看表盘说时间", color:"#ff9f0a", icon:"clock", run:gameClock},
+  {id:"colormix", cat:"brain", name:"颜色混合", desc:"红加黄是什么色", color:"#ff375f", icon:"palette", run:gameColorMix},
+  {id:"idiom", cat:"brain", name:"成语填空", desc:"画蛇添什么", color:"#ffd60a", icon:"book", run:gameIdiom},
+  {id:"quiz", cat:"brain", name:"知识问答", desc:"常识快问快答", color:"#30d158", icon:"book", run:gameQuiz},
+  {id:"parity", cat:"brain", name:"奇偶质数", desc:"快速判断数字", color:"#64d2ff", icon:"calc", run:gameParity},
+  {id:"pitch", cat:"brain", name:"音高判断", desc:"第二个音更高吗", color:"#bf5af2", icon:"music", run:gamePitch},
+  {id:"count", cat:"brain", name:"图形计数", desc:"数一数有几个", color:"#ffd60a", icon:"eye", run:gameCount},
+  {id:"spell", cat:"brain", name:"单词拼写", desc:"点字母拼英文", color:"#30d158", icon:"letter", run:gameSpell},
+  {id:"nummem", cat:"brain", name:"数字记忆", desc:"记住一串数字", color:"#64d2ff", icon:"brain", run:gameNumMem},
+  {id:"posmem", cat:"brain", name:"位置记忆", desc:"记住亮的格子", color:"#ffd60a", icon:"grid", run:gamePosMem},
+  {id:"shadow", cat:"brain", name:"找影子", desc:"哪个是它的影子", color:"#bf5af2", icon:"eye", run:gameShadow},
+  /* 棋盘益智 */
+  {id:"g2048", cat:"board", name:"2048", desc:"合并数字冲 2048", color:"#ff9f0a", icon:"grid", run:game2048},
+  {id:"mines", cat:"board", name:"扫雷", desc:"翻格子别踩雷", color:"#ff453a", icon:"bomb", run:gameMines},
+  {id:"flip", cat:"board", name:"翻牌记忆", desc:"翻出相同的牌", color:"#64d2ff", icon:"cards", run:gameFlip},
+  {id:"ttt", cat:"board", name:"井字棋", desc:"三连线赢电脑", color:"#64d2ff", icon:"grid", run:gameTtt},
+  {id:"gomoku", cat:"board", name:"五子棋", desc:"先连成五子", color:"#ffd60a", icon:"target", run:gameGomoku},
+  {id:"slide", cat:"board", name:"数字滑块", desc:"把数字排好序", color:"#30d158", icon:"grid", run:gameSlide},
+  {id:"match", cat:"board", name:"对对碰", desc:"点两张一样的消除", color:"#ff375f", icon:"cards", run:gameMatch},
+  {id:"popgroup", cat:"board", name:"点消方块", desc:"同色连块一起消", color:"#ffd60a", icon:"palette", run:gamePop},
+  {id:"maze", cat:"board", name:"迷宫闯关", desc:"走到旗子那里", color:"#30d158", icon:"maze", run:gameMaze},
+  {id:"sokoban", cat:"board", name:"推箱子", desc:"把箱子推到目标", color:"#ff9f0a", icon:"box", run:gameSokoban},
+  /* 动作闯关 */
+  {id:"snake", cat:"action", name:"贪吃蛇", desc:"吃苹果，越吃越快", color:"#30d158", icon:"snake", run:gameSnake},
+  {id:"catch", cat:"action", name:"接水果", desc:"篮子接住掉的水果", color:"#ff375f", icon:"basket", run:gameCatch},
+  {id:"dodge", cat:"action", name:"躲障碍", desc:"换道躲开路障", color:"#ff9f0a", icon:"bolt", run:gameDodge},
+  {id:"breakout", cat:"action", name:"打砖块", desc:"挡板接球打砖", color:"#ff453a", icon:"brick", run:gameBreakout},
+  {id:"fruitcut", cat:"action", name:"切水果", desc:"点飞起来的水果", color:"#ff375f", icon:"scissors", run:gameFruitCut},
+  {id:"pong", cat:"action", name:"乒乓对打", desc:"先得 5 分赢电脑", color:"#64d2ff", icon:"target", run:gamePong},
+  {id:"balloons", cat:"action", name:"戳气球", desc:"气球飞走前戳破", color:"#bf5af2", icon:"balloon", run:gameBalloons},
+  {id:"archery", cat:"action", name:"射箭靶心", desc:"定住准星放箭", color:"#ffd60a", icon:"target", run:gameArchery},
+  {id:"fishing", cat:"action", name:"钓鱼时机", desc:"浮标进绿区提竿", color:"#64d2ff", icon:"fish", run:gameFishing},
+  {id:"jump", cat:"action", name:"跳一跳", desc:"按住蓄力松开跳", color:"#30d158", icon:"tap", run:gameJump},
+  /* 运气休闲 */
+  {id:"rps", cat:"luck", name:"猜拳对决", desc:"电脑会偷学你的习惯", color:"#ff375f", icon:"scissors", run:gameRps},
+  {id:"dice", cat:"luck", name:"骰子比大小", desc:"猜下一把大小", color:"#ff9f0a", icon:"dice", run:gameDice},
+  {id:"coin", cat:"luck", name:"猜硬币", desc:"正还是反，连对加分", color:"#ffd60a", icon:"coin", run:gameCoin},
+  {id:"blackjack", cat:"luck", name:"21 点", desc:"比庄家更接近 21", color:"#30d158", icon:"cards", run:gameBlackjack},
+  {id:"gacha", cat:"luck", name:"抽卡收集", desc:"集齐 12 种伙伴", color:"#bf5af2", icon:"gift", run:gameGacha}
+];
+let homeCat="all", homeQuery="";
+function cardHTML(g){
+  const b=best[g.id];
+  return '<button class="gcard" type="button" data-id="'+g.id+'" style="--c:'+g.color+'">'+
+    '<span class="ic">'+ICONS[g.icon]+'</span>'+
+    '<span class="nm">'+g.name+'</span>'+
+    '<span class="ds">'+g.desc+'</span>'+
+    '<span class="bst'+(b?"":" none")+'">'+(b?"★ "+b.label:"还没玩过")+'</span></button>';
+}
+function renderHome(){
+  $("#statsbar").innerHTML =
+    "<span>已玩 <b>"+plays+"</b> 局</span><span class='dot'>·</span>"+
+    "<span>破纪录 <b>"+records+"</b> 次</span><span class='dot'>·</span>"+
+    "<span>共 <b>"+GAMES.length+"</b> 个游戏</span>";
+  $("#chips").innerHTML=
+    '<button class="chip'+(homeCat==="all"?" on":"")+'" type="button" data-cat="all">全部 '+GAMES.length+'</button>'+
+    CATS.map(c=>{
+      const n=GAMES.filter(g=>g.cat===c.id).length;
+      return '<button class="chip'+(homeCat===c.id?" on":"")+'" type="button" data-cat="'+c.id+'">'+c.name+' '+n+'</button>';
+    }).join("");
+  document.querySelectorAll(".chip").forEach(ch=>{
+    ch.onclick=()=>{ homeCat=ch.dataset.cat; buzz(6); renderHome(); };
+  });
+  const q=homeQuery.trim().toLowerCase();
+  const match=g=>(homeCat==="all"||g.cat===homeCat)&&
+    (!q||g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q));
+  const list=GAMES.filter(match);
+  if(!list.length){
+    $("#grid").innerHTML='<div class="empty">没找到这个游戏<br>换个词搜搜，比如「蛇」「棋」「记忆」</div>';
+  }else if(homeCat==="all"&&!q){
+    $("#grid").innerHTML=CATS.map(c=>{
+      const games=GAMES.filter(g=>g.cat===c.id);
+      return '<div class="cathead"><h3>'+c.name+'</h3><span>'+games.length+' 个</span></div>'+
+        '<div class="catgrid">'+games.map(cardHTML).join("")+'</div>';
+    }).join("");
+  }else{
+    $("#grid").innerHTML='<div class="catgrid">'+list.map(cardHTML).join("")+'</div>';
+  }
+  document.querySelectorAll(".gcard").forEach(c=>{
+    c.onclick=()=>openGame(c.dataset.id);
+  });
+}
+$("#searchBox").addEventListener("input",e=>{
+  homeQuery=e.target.value;
+  renderHome();
+});
+
+function openGame(id){
+  const g=GAMES.find(x=>x.id===id);
+  if(!g) return;
+  clearTimers();
+  document.onkeydown=null;
+  $("#home").hidden=true;
+  $("#gameView").hidden=false;
+  $("#gameTitle").textContent=g.name;
+  stage.dataset.game=g.id;
+  setPill("");
+  window.scrollTo(0,0);
+  buzz(10);
+  g.run();
+}
+function goHome(){
+  clearTimers();
+  document.onkeydown=null;
+  $("#gameView").hidden=true;
+  $("#home").hidden=false;
+  renderHome();
+  window.scrollTo(0,0);
+}
+$("#backBtn").onclick=goHome;
+$("#soundBtn").onclick=e=>{
+  soundOn=!soundOn;
+  e.currentTarget.textContent=soundOn?"🔊":"🔇";
+  e.currentTarget.setAttribute("aria-label",soundOn?"声音已开，点按关闭":"声音已关，点按打开");
+  if(soundOn) good();
+};
+renderHome();
+</script>
+</body>
+</html>
